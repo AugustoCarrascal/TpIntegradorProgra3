@@ -1,0 +1,94 @@
+/* 1. Contenedor principal: alinea el div del logo y el nav horizontalmente */
+header {
+  display: flex;
+  align-items: center; 
+  padding: 10px 20px;
+  background-color: #050505; /* Ajusta al fondo oscuro de tu web */
+}
+
+/* 2. Margen para separar el contenedor del logo del menú */
+header div {
+  margin-right: 20px;
+}
+
+/* 3. Achicar y redondear la imagen usando tu ID */
+#logo {
+  width: 50px; 
+  height: 50px;
+  border-radius: 50%; /* Lo hace circular */
+  object-fit: cover;
+  display: block;
+}
+
+/* 4. Convertir la lista <ul> en la barra de navegación horizontal */
+nav ul {
+  display: flex;
+  align-items: center;
+  justify-content: space-around; /* Distribuye el espacio entre los <li> */
+  list-style: none; /* Quita las viñetas (puntos) de la lista */
+  margin: 0;
+  padding: 0 15px;
+  width: 616px; /* Ancho de tu imagen de referencia */
+  height: 36px;
+  border-radius: 4px;
+}
+
+/* 5. Estilos para los enlaces dentro de tus <li> */
+.lista-enlace a {
+  text-decoration: none; /* Quita el subrayado azul por defecto */
+  color: #c9d1d9; /* Color de texto claro */
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  font-weight: bold;
+  transition: color 0.2s ease;
+}
+
+.lista-enlace a:hover {
+  color: #ffffff;
+}
+
+
+#contenedor-productos{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: flex-start;
+}
+
+
+/*=================
+   Tarjetas prod
+=================*/
+
+.card-producto {
+    width: 180px;
+    border: 1px solid;
+    height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.card-producto {
+    width: 180px;
+    border: 1px solid;
+}
+
+.card-producto h4{
+    font-size: 14px;
+}
+
+.card-producto h4, .car-producto p{
+    margin: 0;
+}
+
+.card-producto p {
+    font-size: 14px;
+}
+
+.card-img {
+    width: 80px;
+    max-height: 80px;
+}
