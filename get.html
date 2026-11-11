@@ -79,12 +79,13 @@
         function renderizarProducto(producto) {
             console.table(producto);
             let htmlProducto = `
-                <ul>
+                <ul class="listados-container">
                     <li class="li-listados">
                         <img src="${producto.image}" alt="${producto.name}">
+                        class="img-listados">
                     </li>
                     <li class="li-listados">
-                        Id: ${producto.id}/ Nombre: ${producto.name}/
+                        Id: ${producto.id} / Nombre: ${producto.name} /
                         <strong>Precio: ${producto.price}> </strong>
                     </li>
                 </ul>

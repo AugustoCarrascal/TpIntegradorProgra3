@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +11,7 @@
     <!-- ruta archivo css externo-->
     <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
     <header>
         <div>
@@ -26,10 +28,10 @@
                 <li class="lista-enlace">
                     <a href="post.html">Crear</a>
                 </li>
-                   <li class="lista-enlace">
+                <li class="lista-enlace">
                     <a href="put.html">Modificar</a>
                 </li>
-                   <li class="lista-enlace">
+                <li class="lista-enlace">
                     <a href="delete.html">Eliminar</a>
                 </li>
             </ul>
@@ -38,7 +40,7 @@
 
     <main>
         <section id="contenedor-productos"></section>
-             <h2>class="titulo-pagina">Obtener producto por id</h2>
+        <h2>class="titulo-pagina">Obtener producto por id</h2>
         <!--- formulario de obtener producto por id-->
         <form id="getProductForm">
             <label for="idProd">Id producto</label>
@@ -49,10 +51,10 @@
     </main>
 
     <script>
-       const contenedorProductos = document.getElementById("contenedor-productos");
-        const urlBase = "http://localhost:3001"; 
+        const contenedorProductos = document.getElementById("contenedor-productos");
+        const urlBase = "http://localhost:3001";
 
-            function renderizarProducto(producto) {
+        function renderizarProducto(producto) {
             console.table(producto);
             let htmlProducto = `
                 <ul class="listados-container">
@@ -65,14 +67,49 @@
                         <strong>Precio: ${producto.price}> </strong>
                     </li>
                     <li class="li-listados">
-                        <button id="btn-modificar">Eliminar</button>
+                        <button id="btn-eliminar">Eliminar</button>
                     </li>
                     
                 </ul>
             `;
-            
+
             contenedorProductos.innerHTML = htmlProducto;
+
+            const btnEliminar = document.getElementById("btn-eliminar");
+
+            btnEliminar.addEventListener("Click", () => {
+
+                const confirmacion = confirm("Queres eliminar este producto?");
+
+                if (!confirmacion) {
+                    alert("eliminacion cancelada");
+                } else {
+                    eliminarProducto(producto.id);
+                }
+            })
+
+            async function eliminarProducto(id) {
+                try {
+
+                    const response = await fetch(`${urlBase}/api/products/${id}`, {
+                        method: "DELETE"
+                    });
+
+                    console.log(response);
+
+                    const data = await response.json();
+                    //limpiamos la pantalla del producto
+                    contenedorProductos.innerHTML = " ";
+                    console.log(data.message);
+                    alert(data.message);
+
+                } catch (error) {
+                    console.error("Error al eliminar un producto: ", error);
+                }
+            }
+
         }
     </script>
 </body>
+
 </html>

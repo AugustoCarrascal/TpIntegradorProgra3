@@ -17,6 +17,9 @@ const PORT = enviroments.port;
 Middlewares
 ============*/
 app.use(cors()); // 2. Lo ejecutas antes de tus rutas
+app.use(express.json());
+
+
 // Logger para analizar las solicitudes por la consola
 app.use((req, res, next) => {
     // Si aquí le pones "fecha", abajo debes usar "fecha"
@@ -67,7 +70,18 @@ app.get("/api/products/:id", async (req, res) =>{
 
 //POST product
 app.post("/api/products", async (req, res) => {
-    // ... tu código
+
+    const { category, image, name, price } = req.body;
+
+    const sql = "INSERT INTO products (name,image,category,price) VALUES(?, ? , ?, ?)";
+
+    await connection.query(sql, [name , image, category , price]);
+
+    res.status(201).json({
+        message: "Producto creado con exito"
+    });
+
+
 })
 
 app.listen(PORT, () => {

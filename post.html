@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +11,7 @@
     <!-- ruta archivo css externo-->
     <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
     <header>
         <div>
@@ -26,10 +28,10 @@
                 <li class="lista-enlace">
                     <a href="post.html">Crear</a>
                 </li>
-                   <li class="lista-enlace">
+                <li class="lista-enlace">
                     <a href="put.html">Modificar</a>
                 </li>
-                   <li class="lista-enlace">
+                <li class="lista-enlace">
                     <a href="delete.html">Eliminar</a>
             </ul>
         </nav>
@@ -37,14 +39,83 @@
 
     <main>
         <section id="contenedor-productos"></section>
+
+        <body>
+            <main>
+                <section class="createProduct-container">
+                    <form id="createProductForm">
+                        <select name="category" id="categoryProd" required>
+                            <option value="food">Comida</option>
+                            <option value="drink">Bebida</option>
+                        </select>
+
+                        <label for="imageProd">Imagen</label>
+                        <input type="text" name="image" id="imageProd" required>
+
+                        <label for="nameProd">Nombre</label>
+                        <input type="text" name="name" id="nameProd" required>
+
+                        <label for="priceProd">Precio</label>
+                        <input type="number" name="price" id="priceProd" min="1" required>
+
+                        <input type="submit" value="Crear producto">
+
+                    </form>
+                </section>
+                <section id="contenedor-productos"></section>
+            </main>
     </main>
 
     <script>
-        const contenedorProductos = document.getElementById("contenedor-productos");
-        const urlBase = "http://localhost:3001";
+    const contenedorProductos = document.getElementById("contenedor-productos");
+    const urlBase = "http://localhost:3001";
+    const createProductForm = document.getElementById("createProductForm");
+
+    // 1. Todo el bloque del evento debe ir DENTRO de las llaves del if
+    if (createProductForm) { 
+        // 2. Tenías "subtim", lo correcto es "submit"
+        createProductForm.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            // Obtenemos la data del formulario
+            // 3. FormData va con la primera 'F' en mayúscula
+            const formData = new FormData(event.target);
+            console.log(formData); 
+
+            // Transformamos el objeto nativo del <form> en un objeto de js
+            const formObj = Object.fromEntries(formData.entries());
+            console.log(formObj); 
+            
+            // 4. Tenías FormObj con 'F' mayúscula, debe ser exactamente igual a la variable (minúscula)
+            console.log(JSON.stringify(formObj));
+
+            try {
+                const response = await fetch(`${urlBase}/api/products`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type" : "application/json"
+                    },
+                    body: JSON.stringify(formObj)
+                });
+
+                console.log(response);
+
+                // parseamos el json del body de la response para poder acceder al valor de message
+                const data = await response.json();
+                console.log(data.message);
+                alert(data.message);
+                
+            } catch(error) {
+                console.error("Error al hacer la solicitud: ", error);
+            }
+        }); 
+    } 
+</script>
+       
     </script>
-    
+
 
 
 </body>
+
 </html>
