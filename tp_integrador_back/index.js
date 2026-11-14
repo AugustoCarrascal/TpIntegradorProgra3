@@ -28,6 +28,7 @@ app.use(express.json()); // Middleware para parsear el JSON recibido en el cuerp
 app.use(loggerUrl); // Middleware logger para analizar las solicitudes por la consola
 
 app.use(express.static(join(__dirname, "src/public"))); // Middleware para servir archivos estaticos
+app.use("/img", express.static(join(__dirname, "../tp_integrador_vistas/img")));
 // Ahora podremos ver la imagen del logo desde http://localhost:3000/img/logo.jpg
 // Podremos tambien ver nuestro css en la ruta http://localhost:3000/css/styles.css -> esta sera la hoja de estilos que consuma el .ejs
 
