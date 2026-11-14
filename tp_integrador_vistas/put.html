@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modificar</title>
-    <link rel="shortcut icon" href="img\favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
     <!-- preset css pico-->
     <link rel="stylesheet" href="https://unpkg.com/@picocss/pico@latest/css/pico.classless.min.css" type="text/css">
     <!-- ruta archivo css externo-->
@@ -15,7 +15,7 @@
 <body>
     <header>
         <div>
-            <img id="logo" src="img\logo.jpeg" alt="logo">
+            <img id="logo" src="img/logo.jpeg" alt="logo">
         </div>
         <nav>
             <ul>
@@ -58,7 +58,7 @@
         const contenedorProductos = document.getElementById("contenedor-productos");
         const getProductForm = document.getElementById("getProductForm");
         const contenedorForm = document.getElementById("contenedor-form");
-        const urlBase = "http://localhost:3000";
+        const urlBase = "http://localhost:3001";
 
 
 
@@ -194,8 +194,8 @@
 
                     <label for="categoryProd">Categoria</label>
                     <select name="category" id="categoryProd" required>
-                        <option value="food">Comida</option>
-                        <option value="drink">Bebida</option>
+                        <option value="indumentaria" ${producto.category === "indumentaria" ? "selected" : ""}>Indumentaria</option>
+                        <option value="equipamiento" ${producto.category === "equipamiento" ? "selected" : ""}>Equipamiento</option>
                     </select>
 
                     <label for="imageProd">Imagen</label>
