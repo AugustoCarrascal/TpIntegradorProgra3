@@ -56,6 +56,18 @@
         const contenedorProductos = document.getElementById("contenedor-productos");
         const getProductForm = document.getElementById("getProductForm");
         const urlBase = "http://localhost:3001";
+        const rutaBaseImagenes = "img";
+
+        function obtenerRutaImagen(producto) {
+            if (producto.image.startsWith("http")) {
+                return producto.image;
+            }
+
+            const partesRuta = producto.image.split("/");
+            const nombreArchivo = partesRuta[partesRuta.length - 1];
+
+            return `${rutaBaseImagenes}/${producto.category}/${nombreArchivo}`;
+        }
 
         // optimizacion 1: mostramos el mensaje de error visualmente
           function mostrarError(message){
@@ -103,14 +115,14 @@
             console.table(producto);
             
             let htmlProducto = `
-                <ul class="listados-container">
-                    <li class="li-listados">
-                        <img src="${producto.image}" alt="${producto.name}" class="img-listados">
-                    </li>
-                    <li class="li-listados">
-                        Id: ${producto.id} / Nombre: ${producto.name} / <strong>Precio: $${producto.price}</strong>
-                    </li>
-                </ul>
+                <article class="producto-encontrado">
+                    <img src="${obtenerRutaImagen(producto)}" alt="${producto.name}" class="img-listados">
+                    <div class="producto-info">
+                        <p class="producto-id">Producto #${producto.id}</p>
+                        <h3>${producto.name}</h3>
+                        <p class="producto-precio">Precio: $${producto.price}</p>
+                    </div>
+                </article>
             `;
 
             contenedorProductos.innerHTML = htmlProducto;

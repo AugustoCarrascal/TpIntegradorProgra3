@@ -49,19 +49,14 @@
         const rutaBaseImagenes = "img";
 
         function obtenerRutaImagen(producto) {
-            const imagen = String(producto.image || "").trim();
-            if (/^https?:\/\//i.test(imagen)) {
-                return imagen;
+            if (producto.image.startsWith("http")) {
+                return producto.image;
             }
 
-            const categoria = String(producto.category || "").toLowerCase();
-            const nombreArchivo = imagen.replace(/\\/g, "/").split("/").pop();
+            const partesRuta = producto.image.split("/");
+            const nombreArchivo = partesRuta[partesRuta.length - 1];
 
-            if (!nombreArchivo || !["indumentaria", "equipamiento"].includes(categoria)) {
-                return imagen;
-            }
-
-            return `${rutaBaseImagenes}/${categoria}/${encodeURIComponent(nombreArchivo)}`;
+            return `${rutaBaseImagenes}/${producto.category}/${nombreArchivo}`;
         }
 
             // optimizacion 1: mostramos el mensaje de error visualmente
@@ -101,12 +96,15 @@
 
             array.forEach(prod => {
                 htmlProducto += `
-                    <div class="card-producto">
+                    <article class="card-producto">
                         <img class="card-img" src="${obtenerRutaImagen(prod)}" alt="${prod.name}">
                         <h4>${prod.name}</h4>
-                        <p>Id: ${prod.id}</p>
-                        <p>$ ${prod.price}</p>
-                    </div>
+                        <p>Producto #${prod.id}</p>
+                        <div class="card-meta">
+                            <span class="card-categoria">${prod.category || "General"}</span>
+                            <p class="card-precio">$ ${prod.price}</p>
+                        </div>
+                    </article>
                 `;
             });
 

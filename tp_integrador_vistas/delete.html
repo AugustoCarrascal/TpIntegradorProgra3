@@ -39,9 +39,9 @@
     </header>
 
     <main>
-        <h2 class="titulo-pagina">Obtener producto por id</h2>
+        <h2 class="titulo-pagina">Eliminar producto por id</h2>
 
-        <!-- Formulario obtener producto por id -->
+        <!-- Formulario eliminar producto por id -->
         <form id="getProductForm">
             <label for="idProd">Id producto</label>
             <input type="number" name="id" id="idProd" min="1" required>
@@ -58,6 +58,18 @@
         const contenedorProductos = document.getElementById("contenedor-productos");
         const getProductForm = document.getElementById("getProductForm");
         const urlBase = "http://localhost:3001";
+        const rutaBaseImagenes = "img";
+
+        function obtenerRutaImagen(producto) {
+            if (producto.image.startsWith("http")) {
+                return producto.image;
+            }
+
+            const partesRuta = producto.image.split("/");
+            const nombreArchivo = partesRuta[partesRuta.length - 1];
+
+            return `${rutaBaseImagenes}/${producto.category}/${nombreArchivo}`;
+        }
 
         function mostrarMensaje(type, message) {
         contenedorProductos.innerHTML = `
@@ -114,17 +126,17 @@
             */
 
             let htmlProducto = `
-                <ul class="listados-container">
-                    <li class="li-listados">
-                        <img src="${producto.image}" alt="${producto.name}" class="img-listados">
-                    </li>
-                    <li class="li-listados">
-                        Id: ${producto.id} / Nombre: ${producto.name} / <strong>Precio: $${producto.price}</strong>
-                    </li>
-                    <li class="li-listados">
+                <article class="producto-encontrado">
+                    <img src="${obtenerRutaImagen(producto)}" alt="${producto.name}" class="img-listados">
+                    <div class="producto-info">
+                        <p class="producto-id">Producto #${producto.id}</p>
+                        <h3>${producto.name}</h3>
+                        <p class="producto-precio">Precio: $${producto.price}</p>
+                    </div>
+                    <div class="producto-accion">
                         <button id="btn-eliminar">Eliminar</button>
-                    </li>
-                </ul>
+                    </div>
+                </article>
             `;
 
             contenedorProductos.innerHTML = htmlProducto;
