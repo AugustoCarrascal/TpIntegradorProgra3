@@ -5,34 +5,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Principal</title>
-    <link rel="shortcut icon" href="img\favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
     <!-- preset css pico-->
     <link rel="stylesheet" href="https://unpkg.com/@picocss/pico@latest/css/pico.classless.min.css" type="text/css">
     <!-- ruta archivo css externo-->
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="/css/styles.css">
 </head>
 
 <body>
     <header>
         <div>
-            <img id="logo" src="img\logo.jpeg" alt="logo">
+            <img id="logo" src="/img/logo.jpeg" alt="logo">
         </div>
         <nav>
             <ul>
                 <li class="lista-enlace">
-                    <a href="index.html">Principal</a>
+                    <a href="/dashboard/principal">Principal</a>
                 </li>
                 <li class="lista-enlace">
-                    <a href="get.html">Obtener</a>
+                    <a href="/dashboard/consultar">Obtener</a>
                 </li>
                 <li class="lista-enlace">
-                    <a href="post.html">Crear</a>
+                    <a href="/dashboard/crear">Crear</a>
                 </li>
                 <li class="lista-enlace">
-                    <a href="put.html">Modificar</a>
+                    <a href="/dashboard/modificar">Modificar</a>
                 </li>
                 <li class="lista-enlace">
-                    <a href="delete.html">Eliminar</a>
+                    <a href="/dashboard/eliminar">Eliminar</a>
                 </li>
             </ul>
         </nav>
@@ -46,6 +46,24 @@
     <script>
         const contenedorProductos = document.getElementById("contenedor-productos");
         const urlBase = "http://localhost:3001";
+        const rutaBaseImagenes = "/img";
+
+        function obtenerRutaImagen(producto) {
+            const imagen = String(producto.image || "").trim();
+            if (/^https?:\/\//i.test(imagen)) {
+                return imagen;
+            }
+
+            const categoria = String(producto.category || "").toLowerCase();
+            const nombreArchivo = imagen.replace(/\\/g, "/").split("/").pop();
+
+            if (!nombreArchivo || !["indumentaria", "equipamiento"].includes(categoria)) {
+                return imagen;
+            }
+
+            return `${rutaBaseImagenes}/${categoria}/${encodeURIComponent(nombreArchivo)}`;
+        }
+
             // optimizacion 1: mostramos el mensaje de error visualmente
         function mostrarError(message){
             contenedorProductos.innerHTML = `
@@ -84,7 +102,7 @@
             array.forEach(prod => {
                 htmlProducto += `
                     <div class="card-producto">
-                        <img class="card-img" src="${prod.image}" alt="${prod.name}">
+                        <img class="card-img" src="${obtenerRutaImagen(prod)}" alt="${prod.name}">
                         <h4>${prod.name}</h4>
                         <p>Id: ${prod.id}</p>
                         <p>$ ${prod.price}</p>
