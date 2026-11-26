@@ -59,7 +59,7 @@
         const getProductForm = document.getElementById("getProductForm");
         const contenedorForm = document.getElementById("contenedor-form");
         const urlBase = "http://localhost:3001";
-        const rutaBaseImagenes = "img";
+        const rutaBaseImagenes = `${urlBase}/img`;
 
         function obtenerRutaImagen(producto) {
             if (producto.image.startsWith("http")) {
@@ -219,8 +219,8 @@
 
                     <label for="activeProd">Activo</label>
                     <select name="active" id="activeProd" required>
-                        <option value="1">Activo</option>
-                        <option value="0">Inactivo</option>
+                        <option value="1" ${producto.active === 1 ? "selected" : ""}>Activo</option>
+                        <option value="0" ${producto.active === 0 ? "selected" : ""}>Inactivo</option>
                     </select>
 
                     <input type="submit" value="Actualizar producto">

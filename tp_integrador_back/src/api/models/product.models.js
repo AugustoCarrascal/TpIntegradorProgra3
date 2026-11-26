@@ -19,7 +19,7 @@ const selectActiveProducts = () => {
 const selectAllProducts = () => {
 
     // Optimizacion 2: No seleccionar todo, solo traer las columnas necesarias (mas eficiente en memoria, en red)
-    const sql = "SELECT id, name, price, image, active FROM products";
+    const sql = "SELECT id, name, price, image, category, active FROM products";
     return connection.query(sql);
 }
 
@@ -30,7 +30,7 @@ const selectAllProducts = () => {
 const selectProductById = (id) => {
 
     // Optimizacion 4: No seleccionar todo, solo traer las columnas necesarias (mas eficiente en memoria, en red)
-    const sql = `SELECT id, name, price, image, active FROM products WHERE products.id = ?`;
+    const sql = `SELECT id, name, price, image, category, active FROM products WHERE products.id = ?`;
 
     // Retorna el resultado de la conexion
     return connection.query(sql, [id]);

@@ -58,7 +58,7 @@
         const contenedorProductos = document.getElementById("contenedor-productos");
         const getProductForm = document.getElementById("getProductForm");
         const urlBase = "http://localhost:3001";
-        const rutaBaseImagenes = "img";
+        const rutaBaseImagenes = `${urlBase}/img`;
 
         function obtenerRutaImagen(producto) {
             if (producto.image.startsWith("http")) {
