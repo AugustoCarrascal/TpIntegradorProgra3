@@ -5,7 +5,7 @@ import express from "express"; // Importamos el framework Express
 import environments from "./src/api/config/environments.js"; // Traigo la info de la variables de entorno
 import cors from "cors"; // Importamos el middleware CORS
 import { loggerUrl } from "./src/api/middlewares/middlewares.js";
-import { productRoutes } from "./src/api/routes/index.js";
+import { productRoutes, saleRoutes } from "./src/api/routes/index.js";
 import { join, __dirname } from "./src/api/utils/index.js";
 
 /*===============
@@ -44,6 +44,7 @@ app.get("/", (req, res) => {
 // Rutas producto
 // El index.js redirige todas las peticiones de /api/products al archivo de product.routes.js
 app.use("/api/products", productRoutes); 
+app.use("/api/sales", saleRoutes);
 
 // Rutas vistas
 // app.use("/dasboard/principal", rutasVistas)

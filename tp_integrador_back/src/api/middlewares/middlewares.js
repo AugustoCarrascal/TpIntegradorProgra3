@@ -32,7 +32,7 @@ const validateId = (req, res, next) => {
 // Middleware (de ruta) para validar la informacion de los formularios
 const validateProduct = (req, res, next) => {
 
-    const categoriasValidas = ["food", "drink", "indumentaria", "equipamiento"];
+    const categoriasValidas = ["indumentaria", "equipamiento"];
     const errores = [];
 
     const {name, image, price, category} = req.body;
