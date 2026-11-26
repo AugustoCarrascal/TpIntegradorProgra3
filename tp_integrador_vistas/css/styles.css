@@ -143,6 +143,23 @@ header nav a:focus-visible {
     margin-bottom: 30px;
 }
 
+.panel-carrito { margin-bottom: 28px; padding: 20px; color: var(--texto-principal); background: var(--blanco); border: 1px solid var(--borde); border-radius: 16px; box-shadow: 0 8px 24px rgb(31 41 55 / 7%); }
+.panel-carrito h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.contador-carrito { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 8px; color: #9f1239; background: var(--rojo-suave); border-radius: 50%; font-size: 15px; }
+.item-carrito { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; margin: 0; padding: 14px 0; color: var(--texto-principal); background: var(--blanco); border-bottom: 1px solid var(--borde); }
+.item-carrito strong, .item-carrito small { display: block; }
+.item-carrito small { color: var(--texto-suave); }
+.controles-carrito, .acciones-carrito { display: flex; align-items: center; gap: 8px; }
+.controles-carrito button, .acciones-carrito button { width: auto; margin: 0; }
+.controles-carrito button { padding: 8px 12px; }
+.panel-carrito button.secondary, .panel-carrito button.outline { color: var(--texto-principal); background: var(--blanco); border: 1px solid var(--borde); }
+.panel-carrito #vaciar-carrito { color: var(--blanco); background: var(--rojo-principal); border-color: var(--rojo-principal); }
+.panel-carrito #confirmar-compra { color: var(--blanco); background: #2563eb; border-color: #2563eb; }
+.total-carrito { display: flex; justify-content: space-between; margin: 18px 0; font-size: 19px; }
+.total-carrito strong, .subtotal-carrito { color: var(--rojo-principal); }
+.acciones-carrito { justify-content: flex-end; }
+.mensaje:empty { display: none; }
+
 
 /*=================
     Tarjetas prod
@@ -217,6 +234,10 @@ header nav a:focus-visible {
     color: var(--rojo-principal) !important;
     font-size: 17px !important;
     font-weight: 800;
+}
+
+.boton-agregar {
+    margin: 14px 0 0;
 }
 
 
@@ -363,6 +384,28 @@ header nav a:focus-visible {
     }
 
     .producto-accion button {
+        width: 100%;
+    }
+
+    .panel-carrito {
+        padding: 16px;
+    }
+
+    .item-carrito {
+        grid-template-columns: 1fr auto;
+    }
+
+    .subtotal-carrito { grid-column: 1 / -1; text-align: right; }
+    .controles-carrito {
+        flex-wrap: wrap;
+    }
+
+    .acciones-carrito {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .acciones-carrito button {
         width: 100%;
     }
 }
