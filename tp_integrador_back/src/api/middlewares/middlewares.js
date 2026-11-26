@@ -32,7 +32,7 @@ const validateId = (req, res, next) => {
 // Middleware (de ruta) para validar la informacion de los formularios
 const validateProduct = (req, res, next) => {
 
-    const categoriasValidas = ["indumentaria", "equipamiento"];
+    const categoriasValidas = ["food", "drink"];
     const errores = [];
 
     const {name, image, price, category} = req.body;
@@ -71,9 +71,23 @@ const validateProduct = (req, res, next) => {
 }
 
 
+// Middleware de proteccion de rutas
+const requireLogin = (req, res, next) => {
+
+    // Chequeamos si existe una sesion creada, sino redirigimos a login
+    if (!req.session.user) {
+        return res.redirect("/login");
+    }
+
+    // Damos paso al siguiente middleware o a la response
+    next();
+}
+
+
 
 export {
     loggerUrl,
     validateId,
-    validateProduct
+    validateProduct,
+    requireLogin
 }

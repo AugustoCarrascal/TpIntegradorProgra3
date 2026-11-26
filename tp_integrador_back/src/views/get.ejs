@@ -1,44 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Obtener</title>
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
-    <!-- preset css pico-->
-    <link rel="stylesheet" href="https://unpkg.com/@picocss/pico@latest/css/pico.classless.min.css" type="text/css">
-    <!-- ruta archivo css externo-->
-    <link rel="stylesheet" href="/css/styles.css">
-</head>
-
-<body>
-    <header>
-        <div>
-            <img id="logo" src="/img/logo.jpeg" alt="logo">
-        </div>
-        <nav>
-            <ul>
-                <li class="lista-enlace">
-                    <a href="/dashboard/principal">Principal</a>
-                </li>
-                <li class="lista-enlace">
-                    <a href="/dashboard/consultar">Obtener</a>
-                </li>
-                <li class="lista-enlace">
-                    <a href="/dashboard/crear">Crear</a>
-                </li>
-                <li class="lista-enlace">
-                    <a href="/dashboard/modificar">Modificar</a>
-                </li>
-                <li class="lista-enlace">
-                    <a href="/dashboard/eliminar">Eliminar</a>
-            </ul>
-        </nav>
-    </header>
+<%- include("partials/head.ejs") %> 
+<%- include("partials/header.ejs") %> 
 
     <main>
-        <h2 class="titulo-pagina">Obtener producto por id</h2>
+        <h3 class="titulo-pagina"> <%= about %></h3>
 
         <!-- Formulario obtener producto por id -->
         <form id="getProductForm">
@@ -52,83 +16,6 @@
         <section id="contenedor-productos"></section>
     </main>
 
-    <script>
-        const contenedorProductos = document.getElementById("contenedor-productos");
-        const getProductForm = document.getElementById("getProductForm");
-        const urlBase = "http://localhost:3001";
-        const rutaBaseImagenes = "/img";
+    <script src="/js/get.js"></script>
 
-        function obtenerRutaImagen(producto) {
-            if (producto.image.startsWith("http")) {
-                return producto.image;
-            }
-
-            const partesRuta = producto.image.split("/");
-            const nombreArchivo = partesRuta[partesRuta.length - 1];
-
-            return `${rutaBaseImagenes}/${producto.category}/${nombreArchivo}`;
-        }
-
-        // optimizacion 1: mostramos el mensaje de error visualmente
-          function mostrarError(message){
-            contenedorProductos.innerHTML = `
-                <p class="mensaje de error">${message}</p>
-            
-            `;
-          }
-
-         getProductForm.addEventListener("submit", async event => {
-            event.preventDefault(); // Evitamos el envio por defecto del formulario
-            
-            // Cuando hay un solo valor en un evento, como el idProd, podemos extraerlo asi
-            const idProd = event.target.idProd.value.trim(); // form de evento + id del input + valor del id + trim() limpiar espacios
-
-            //optimizacion 2: verificamos si hay un id antes de mandarlo
-
-            if(!idProd){
-                return mostrarError("Ingresa un id valido ")
-            }
-
-
-            try {
-                const response = await fetch(`${urlBase}/api/products/${idProd}`);
-                console.log(response);
-                
-                const data = await response.json();
-
-                if (!response.ok) {
-                    return mostrarError(data.message);
-                    // el return hace que esta funcion termine
-                }
-                
-                const producto = data.payload[0];
-                
-                renderizarProducto(producto);
-                
-            } catch (error) {
-                console.error("Error al hacer la solicitud: ", error);
-                 mostrarError("Fallo la conexion con el servidor");
-            }
-        });
-        
-        function renderizarProducto(producto) {
-            console.table(producto);
-            
-            let htmlProducto = `
-                <article class="producto-encontrado">
-                    <img src="${obtenerRutaImagen(producto)}" alt="${producto.name}" class="img-listados">
-                    <div class="producto-info">
-                        <p class="producto-id">Producto #${producto.id}</p>
-                        <h3>${producto.name}</h3>
-                        <p class="producto-precio">Precio: $${producto.price}</p>
-                    </div>
-                </article>
-            `;
-
-            contenedorProductos.innerHTML = htmlProducto;
-        }
-
-    </script>
-</body>
-
-</html>
+<%- include("partials/footer.ejs") %> 

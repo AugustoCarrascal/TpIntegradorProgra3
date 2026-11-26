@@ -1,187 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crear</title>
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
-    <!-- preset css pico-->
-    <link rel="stylesheet" href="https://unpkg.com/@picocss/pico@latest/css/pico.classless.min.css" type="text/css">
-    <!-- ruta archivo css externo-->
-    <link rel="stylesheet" href="/css/styles.css">
-</head>
-
-<body>
-    <header>
-        <div>
-            <img id="logo" src="/img/logo.jpeg" alt="logo">
-        </div>
-        <nav>
-            <ul>
-                <li class="lista-enlace">
-                    <a href="/dashboard/principal">Principal</a>
-                </li>
-                <li class="lista-enlace">
-                    <a href="/dashboard/consultar">Obtener</a>
-                </li>
-                <li class="lista-enlace">
-                    <a href="/dashboard/crear">Crear</a>
-                </li>
-                <li class="lista-enlace">
-                    <a href="/dashboard/modificar">Modificar</a>
-                </li>
-                <li class="lista-enlace">
-                    <a href="/dashboard/eliminar">Eliminar</a>
-            </ul>
-        </nav>
-    </header>
+<%- include("partials/head.ejs") %> 
+<%- include("partials/header.ejs") %> 
 
     <main>
 
-        <!-- Formulario POST product -->
-        <section class="createProduct-container">
+        <div class="formsContainer">
+            <!-- Formulario POST product -->
+            <section class="createProduct-container">
+    
+                <h4><%= about %></h4>
+    
+                <form id="createProductForm">
+    
+                    <label for="categoryProd">Categoria</label>
+                    <select name="category" id="categoryProd" required>
+                        <option value="food">Comida</option>
+                        <option value="drink">Bebida</option>
+                    </select>
+    
+                    <label for="imageProd">Imagen</label>
+                    <input type="text" name="image" id="imageProd" required>
+    
+                    <label for="nameProd">Nombre</label>
+                    <input type="text" name="name" id="nameProd" required>
+    
+                    <!-- El valor que ponga aca, aunque sea number, lo recogere como string -->
+                    <label for="priceProd">Precio</label>
+                    <input type="number" name="price" id="priceProd" min="1" required>
+    
+                    <input type="submit" value="Crear producto" class="btnForm">
+    
+                </form>
+    
+            </section>
 
-            <h2>Crear producto</h2>
 
-            <form id="createProductForm">
+            <!-- Formulario POST user -->
+            <section class="createUser-container">
+    
+                <h4>Crear usuario admin</h4>
+    
+                <!-- Le haremos una peticion POST a /api/users para crear un nuevo user admin -->
+                <form id="createUserForm" method="POST" action="/api/users">
+    
+                    <label for="nameUser">Nombre</label>
+                    <input type="text" name="name" id="nameUser" required>
 
-                <label for="categoryProd">Categoria</label>
-                <select name="category" id="categoryProd" required>
-                    <option value="indumentaria">Indumentaria</option>
-                    <option value="equipamiento">Equipamiento</option>
-                </select>
-
-                <label for="imageProd">Imagen</label>
-                <input type="text" name="image" id="imageProd" required>
-
-                <label for="nameProd">Nombre</label>
-                <input type="text" name="name" id="nameProd" required>
-
-                <label for="priceProd">Precio</label>
-                <input type="number" name="price" id="priceProd" min="1" required>
-
-                <input type="submit" value="Crear producto">
-
-            </form>
-
-        </section>
+                    <label for="emailUser">Email</label>
+                    <input type="text" name="email" id="emailUser" required>
+            
+                    <label for="passwordUser">Password</label>
+                    <input type="password" name="password" id="passwordUser" required>
+            
+                    <input type="submit" value="Crear admin" class="btnForm">
+                    
+                </form>
+    
+            </section>
+        </div>
         <section id="contenedor-productos"></section>
-
     </main>
 
+    <script src="/js/post.js"></script>
 
-    <script>
-        const contenedorProductos = document.getElementById("contenedor-productos");
-        const createProductForm = document.getElementById("createProductForm");
-        const urlBase = "http://localhost:3001";
-
-        function mostrarMensaje(type, message) {
-            contenedorProductos.innerHTML = `
-         <p class="mensaje ${type}">${message}</p>
-            
-        `;
-        }
-
-        // para mostrar la posible lista de errores, cada uno de los parrafos 
-        function mostrarListaErorres(array) {
-            let htmlErrores = "";
-
-            array.forEach(error => {
-                htmlErrores += `<p class="mensaje error">${error}</p>`
-            });
-
-            contenedorProductos.innerHTML = htmlErrores;
-
-
-        }
-
-        function validarFormulario(data) {
-            const errores = [];
-
-            if (!data.name || !data.image || !data.price || !data.category) {
-                errores.push("Faltan campos requeridos");
-            }
-
-
-            if (!data.name || data.name.trim().lenght < 2) {
-                errores.push("El nombre debe tener al menos 2 caracteres");
-            }
-
-            // validamos el campo imagen
-            if(!data.image){
-                errores.push("Debe incluirse una imagen");
-            }
-
-            
-            if (typeof data.price !== "number" || data.price <=0) {
-                errores.push("El precio debe ser un numero mayor a 0");
-            }
-
-            if(!data.category){
-                errores.push("Debe incluirse una categoria");
-            }
-
-            return errores;
-
-        }
-
-        createProductForm.addEventListener("submit", async event => {
-
-             event.preventDefault(); // Evitamos el envio por defecto del <form>
-
-            // Obtenemos la data del formulario
-            const formData = new FormData(event.target);
-            console.log(formData); // FormData(4) { category → "food", image → "urlImagen", name → "Cono papas fritas", price → "123" }
-
-            // Transformamos este objeto nativo del <form> en un objeto literal JS
-            const formObj = Object.fromEntries(formData.entries());
-            
-            // Optimizacion 3: Cambiamos algunos datos del formulario
-            formObj.price = Number(formObj.price); // Convertimos el precio en un numero para poder validarlo como tal
-            formObj.name = formObj.name.trim();
-            console.log(formObj); 
-            
-            // El objeto con la info del formulario se lo paso a la funcion para validar los campos
-            const errores = validarFormulario(formObj); 
-
-            console.log(errores);
-
-            // Si hay errores, mostramos mensaje de error y terminamos aca, no hacemos la peticion
-            if (errores.length > 0) {
-                return mostrarListaErrores(errores);
-            }
-
-            try {
-                const response = await fetch(`${urlBase}/api/products`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify(formObj)
-                });
-
-                // Mostramos por consola la respuesta cruda del servidor
-                console.log(response);
-
-                // Parseamos el JSON del body de la response para poder acceder al valor de message
-                const data = await response.json();
-
-                // Optimizacion 4: Filtramos errores 400 o 500
-                if (!response.ok) {
-                    return mostrarMensaje("error", data.message);
-                }
-
-                let mensajeExito = `${data.message} con id ${data.productId}`;
-                mostrarMensaje("exito", mensajeExito); // Producto creado exitosamente
-
-
-            } catch (error) {
-                console.error("Error al hacer la solicitud: ", error);
-                mostrarMensaje("error", "Error al enviar la informacion");
-            }
-        })
-    </script>
-</body>
-
-</html>
+<%- include("partials/footer.ejs") %> 
