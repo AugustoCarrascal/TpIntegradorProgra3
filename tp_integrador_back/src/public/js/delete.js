@@ -1,6 +1,6 @@
 const contenedorProductos = document.getElementById("contenedor-productos");
 const getProductForm = document.getElementById("getProductForm");
-const urlBase = "http://localhost:3000";
+const urlBase = window.location.origin;
 
 // Optimizacion 1: Mostramos el mensaje de exito/error visualmente
 function mostrarMensaje(type, message) {

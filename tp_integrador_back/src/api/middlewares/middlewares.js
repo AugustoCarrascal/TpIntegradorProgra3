@@ -52,7 +52,21 @@ const validateProduct = (req, res, next) => {
         errores.push("El precio debe ser un numero mayor a 0");
     }
 
-    // No validaremos image porque luego usaremos Multer
+    let imageUrl;
+    try {
+        imageUrl = new URL(image);
+    } catch {
+        errores.push("La imagen debe ser una URL completa que empiece con http o https");
+    }
+
+    if (imageUrl && !["http:", "https:"].includes(imageUrl.protocol)) {
+        errores.push("La imagen debe ser una URL completa que empiece con http o https");
+    }
+
+    if (typeof image === "string" && image.length > 255) {
+        errores.push("La URL de la imagen no puede superar los 255 caracteres");
+    }
+
 
     // Verificaremos el campo category
     if(!categoriasValidas.includes(category)) {

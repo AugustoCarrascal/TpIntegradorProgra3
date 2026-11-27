@@ -1,6 +1,6 @@
 const contenedorProductos = document.getElementById("contenedor-productos");
 const getProductForm = document.getElementById("getProductForm");
-const urlBase = "http://localhost:3000";
+const urlBase = window.location.origin;
 
 
 // Optimizacion 1: Mostramos el mensaje de error visualmente
@@ -47,16 +47,16 @@ getProductForm.addEventListener("submit", async event => {
 function renderizarProducto(producto) {
     console.table(producto);
 
-    let htmlProducto = `
-                <ul class="listados-container">
-                    <li class="li-listados">
-                        <img src="${producto.image}" alt="${producto.name}" class="img-listados">
-                    </li>
-                    <li class="li-listados">
-                        Id: ${producto.id} / Nombre: ${producto.name} / <strong>Precio: $${producto.price}</strong>
-                    </li>
-                </ul>
-            `;
+    const htmlProducto = `
+        <article class="producto-encontrado">
+            <img src="${producto.image}" alt="${producto.name}" class="img-listados">
+            <div class="producto-info">
+                <p class="producto-id">Producto #${producto.id}</p>
+                <h3>${producto.name}</h3>
+                <p class="producto-precio">$${producto.price}</p>
+            </div>
+        </article>
+    `;
 
     contenedorProductos.innerHTML = htmlProducto;
 }

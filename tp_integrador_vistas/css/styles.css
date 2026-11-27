@@ -276,9 +276,9 @@ header .boton-cerrar-sesion {
 }
 
 .img-listados {
-    flex: 0 0 240px;
-    width: 240px;
-    height: 240px;
+    flex: 0 0 320px;
+    width: 320px;
+    height: 320px;
     margin: 0;
     padding: 12px;
     background: #f3f4f6;
@@ -371,6 +371,11 @@ header .boton-cerrar-sesion {
         height: 150px;
     }
 
+    .listados-container {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
     .producto-encontrado {
         flex-direction: column;
         align-items: stretch;
@@ -381,7 +386,7 @@ header .boton-cerrar-sesion {
     .img-listados {
         flex: auto;
         width: 100%;
-        height: 220px;
+        height: 270px;
     }
 
     .producto-info h3 {

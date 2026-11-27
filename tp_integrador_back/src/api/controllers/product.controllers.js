@@ -142,23 +142,27 @@ export const modifyProduct = async (req, res) => {
 /////////////////////////
 // DELETE product
 export const removeProduct = async (req, res) => {
-    
-    // Optimizacion 2: Manejo de errores con try catch
     try {
-        
-    
-        await ProductModels.deleteProduct(req.id);
-    
+        const [result] = await ProductModels.deleteProduct(req.id);
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: `No se encontro producto con id: ${req.id}`
+            });
+        }
+
         res.status(200).json({
             message: `Producto con id ${req.id} eliminado exitosamente`
         });
-
-
     } catch (error) {
-        console.log("Error eliminando producto: ", error);
+        if (error.code === "ER_ROW_IS_REFERENCED_2" || error.code === "ER_ROW_IS_REFERENCED") {
+            return res.status(409).json({
+                message: "No se puede eliminar este producto porque forma parte de una venta. Puedes marcarlo como inactivo."
+            });
+        }
 
-        // Optimizacion 3: Error 500 si fallo la conexion a la BBDD
-        res.status(500).json({
+        console.error("Error eliminando un producto:", error);
+        return res.status(500).json({
             message: "Error interno del servidor"
         });
     }

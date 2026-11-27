@@ -1,28 +1,16 @@
-<%- include("partials/head.ejs") %> 
-<%- include("partials/header.ejs") %> 
+<%- include("partials/head.ejs") %>
+<%- include("partials/header.ejs") %>
 
-    
     <main>
-        <h3 class="titulo-pagina"> <%= about %> </h3>
-        <section id="contenedor-productos">
-
-            <!-- Recibimos en la plantilla el array de productos que le manda el modelo y lo iteramos -->
-            <% listaProductos.forEach(producto => { %> 
-
-                <div class="card-producto">
-                    <img class="card-img" src="<%= producto.image %>" alt="<%= producto.name %>">
-                
-                    <h4><%= producto.name %></h4>
-                
-                    <p>Id: <%= producto.id %></p>
-                
-                    <p>$ <%= producto.price %></p>
-
-                </div>
-
-            <% }) %> 
-        </section>
+        <h3 class="titulo-pagina"><%= about %></h3>
+        <form id="getProductForm">
+            <label for="idProd">Id producto</label>
+            <input type="number" name="id" id="idProd" min="1" required>
+            <input type="submit" value="Consultar">
+        </form>
+        <section id="contenedor-productos"></section>
     </main>
-    
 
-<%- include("partials/footer.ejs") %> 
+    <script src="/js/delete.js"></script>
+
+<%- include("partials/footer.ejs") %>

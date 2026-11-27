@@ -50,7 +50,6 @@
     <script>
         const contenedorProductos = document.getElementById("contenedor-productos");
         const urlBase = window.location.origin;
-        const rutaBaseImagenes = `${urlBase}/img`;
         const carrito = new Map();
         let productosDisponibles = [];
 
@@ -64,17 +63,6 @@
             style: "currency",
             currency: "ARS"
         }).format(Number(precio));
-
-        function obtenerRutaImagen(producto) {
-            if (producto.image.startsWith("http")) {
-                return producto.image;
-            }
-
-            const partesRuta = producto.image.split("/");
-            const nombreArchivo = partesRuta[partesRuta.length - 1];
-
-            return `${rutaBaseImagenes}/${producto.category}/${nombreArchivo}`;
-        }
 
         function mostrarMensajeCarrito(message, tipo) {
             mensajeCarrito.textContent = message;
@@ -92,7 +80,7 @@
                     const disponible = Number(prod.active) === 1;
                     return `
                         <article class="card-producto">
-                            <img class="card-img" src="${obtenerRutaImagen(prod)}" alt="${prod.name}">
+                            <img class="card-img" src="${prod.image}" alt="${prod.name}">
                             <h4>${prod.name}</h4>
                             <p>Producto #${prod.id}</p>
                             <div class="card-meta">

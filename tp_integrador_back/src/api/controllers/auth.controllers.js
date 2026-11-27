@@ -77,5 +77,5 @@ const logout = (req, res, redirect) => {
     });
 };
 
-export const logoutAdmin = (req, res) => logout(req, res, "/login");
-export const logoutCliente = (req, res) => logout(req, res, "/cliente/login");
+export const logoutAdmin = (req, res) => logout(req, res, "/");
+export const logoutCliente = (req, res) => logout(req, res, "/");

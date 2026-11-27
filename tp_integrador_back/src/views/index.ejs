@@ -6,14 +6,9 @@
         <h2 class="titulo-pagina"><%= about %></h2>
         <section id="contenedor-productos">
             <% listaProductos.forEach(producto => {
-                const imagePath = producto.image || "";
-                const imageName = imagePath.split(/[\\/]/).pop();
-                const imageSrc = imagePath.startsWith("http")
-                    ? imagePath
-                    : `/img/${producto.category}/${imageName}`;
             %>
                 <article class="card-producto">
-                    <img class="card-img" src="<%= imageSrc %>" alt="<%= producto.name %>">
+                    <img class="card-img" src="<%= producto.image %>" alt="<%= producto.name %>">
                     <h4><%= producto.name %></h4>
                     <p>Producto #<%= producto.id %></p>
                     <div class="card-meta">
