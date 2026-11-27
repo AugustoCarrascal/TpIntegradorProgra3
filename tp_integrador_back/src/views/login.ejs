@@ -1,32 +1,67 @@
 <%- include("partials/head.ejs") %>
 
 <main class="loginContainer">
-    <h3 class="titulo-pagina"> <%= about %></h3>
+    <h3 class="titulo-pagina"><%= about %></h3>
 
-    <!-- Formulario de login 
-    
-    - action: la ruta a donde enviamos la info, HTTP POST a /login
-    - method: POST
+    <% if (mode === "select") { %>
+        <p><a href="/cliente/login">Ingresar como cliente</a></p>
+        <p><a href="/login">Ingresar como administrador</a></p>
+    <% } else { %>
+        <form action="<%= action %>" method="POST" class="loginForm">
+            <label for="emailUser">Email</label>
+            <input type="email" name="email" id="emailUser" autocomplete="username" required>
 
-    Enviaremos los datos no con JS, sino a traves de HTML
-    Los datos se manadaron no en JSON sino en x-www-form-urlencoded
-    -->
-    <form action="/login" method="POST" class="loginForm">
+            <label for="passwordUser">Contrasena</label>
+            <input type="password" name="password" id="passwordUser" autocomplete="current-password" required>
+            <input type="submit" value="Iniciar sesion" class="btnForm">
+        </form>
 
-        <label for="emailUser">Email</label>
-        <input type="text" name="email" id="emailUser" required>
+        <% if (error) { %>
+            <p class="mensaje error"><%= error %></p>
+        <% } %>
 
-        <label for="passwordUser">Password</label>
-        <input type="password" name="password" id="passwordUser" required>
-
-        <input type="submit" value="Login" class="btnForm">
-
-    </form>
-
-    <!-- En caso de renderizar la plantilla pasandole un string de error, lo mostrarmos -->
-    <% if (typeof error !== "undefined") { %>
-        <p class="mensaje error"> <%= error %> </p>
+        <% if (role === "cliente") { %>
+            <details>
+                <summary>Crear cuenta de cliente</summary>
+                <form id="registroCliente">
+                    <label for="nombreCliente">Nombre</label>
+                    <input id="nombreCliente" name="name" type="text" minlength="2" maxlength="100" required>
+                    <label for="emailCliente">Email</label>
+                    <input id="emailCliente" name="email" type="email" maxlength="150" required>
+                    <label for="contrasenaCliente">Contrasena (minimo 8 caracteres)</label>
+                    <input id="contrasenaCliente" name="password" type="password" minlength="8" required>
+                    <button type="submit">Crear cuenta</button>
+                </form>
+                <p id="mensajeRegistro" class="mensaje" role="status" aria-live="polite"></p>
+            </details>
+        <% } %>
     <% } %>
 </main>
+
+<% if (mode === "login" && role === "cliente") { %>
+    <script>
+        document.getElementById("registroCliente").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const message = document.getElementById("mensajeRegistro");
+
+            try {
+                const response = await fetch("/api/users", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(Object.fromEntries(new FormData(form)))
+                });
+                const result = await response.json();
+                message.textContent = result.message;
+                message.className = `mensaje ${response.ok ? "exito" : "error"}`;
+                if (response.ok) form.reset();
+            } catch (error) {
+                console.error("Error creando la cuenta:", error);
+                message.textContent = "No se pudo conectar con el servidor.";
+                message.className = "mensaje error";
+            }
+        });
+    </script>
+<% } %>
 
 <%- include("partials/footer.ejs") %>

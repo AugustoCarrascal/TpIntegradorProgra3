@@ -83,11 +83,29 @@ const requireLogin = (req, res, next) => {
     next();
 }
 
+const requireRole = (...roles) => (req, res, next) => {
+    if (!req.session.user) {
+        if (req.originalUrl.startsWith("/api/")) {
+            return res.status(401).json({ message: "Debes iniciar sesion." });
+        }
+        return res.redirect("/");
+    }
+
+    if (!roles.includes(req.session.user.role)) {
+        if (req.originalUrl.startsWith("/api/")) {
+            return res.status(403).json({ message: "No tienes permiso para esta accion." });
+        }
+        return res.status(403).send("No tienes permiso para acceder a esta pagina.");
+    }
+
+    next();
+}
 
 
 export {
     loggerUrl,
     validateId,
     validateProduct,
-    requireLogin
+    requireLogin,
+    requireRole
 }

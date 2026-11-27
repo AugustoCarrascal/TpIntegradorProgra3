@@ -1,12 +1,48 @@
-/*============================
-    Controladores usuario
-============================*/
+import bcrypt from "bcrypt";
+import UserModels from "../models/user.models.js";
 
+export const createClientUser = async (req, res) => {
+    const { name, email, password } = req.body ?? {};
 
-/////////////////////////
-// POST admin user
-export const createAdminUser = async (req, res) => {
-    // TODO, manejar la info del formulario de creacion del admin y llamar al modelo para crear users admin
-    // Posteriormente, hashear sus contraseñas
+    if (
+        typeof name !== "string" ||
+        name.trim().length < 2 ||
+        typeof email !== "string" ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+        typeof password !== "string" ||
+        password.length < 8
+    ) {
+        return res.status(400).json({
+            message: "Ingresa un nombre valido, un email valido y una contrasena de al menos 8 caracteres."
+        });
+    }
 
-}
+    const normalizedEmail = email.trim().toLowerCase();
+
+    try {
+        const [existingUsers] = await UserModels.selectUserByEmail(normalizedEmail);
+        if (existingUsers.length > 0) {
+            return res.status(409).json({
+                message: "Ya existe una cuenta con ese email."
+            });
+        }
+
+        const passwordHash = await bcrypt.hash(password, 10);
+        await UserModels.insertUser(name.trim(), normalizedEmail, passwordHash, "cliente");
+
+        return res.status(201).json({
+            message: "Cuenta de cliente creada correctamente."
+        });
+    } catch (error) {
+        if (error.code === "ER_DUP_ENTRY") {
+            return res.status(409).json({
+                message: "Ya existe una cuenta con ese email."
+            });
+        }
+
+        console.error("Error creando la cuenta de cliente:", error);
+        return res.status(500).json({
+            message: "Error interno del servidor."
+        });
+    }
+};

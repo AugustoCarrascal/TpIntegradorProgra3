@@ -2,9 +2,9 @@
     Rutas usuario
 =====================*/
 import { Router } from "express";
-import { createAdminUser } from "../controllers/user.controllers.js";
+import { createClientUser } from "../controllers/user.controllers.js";
 const router = Router();
 
-router.post("/", createAdminUser)
+router.post("/", createClientUser)
 
 export default router;

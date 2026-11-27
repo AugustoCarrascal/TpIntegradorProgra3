@@ -8,6 +8,8 @@ dotenv.config();
 
 export default {
     port: process.env.PORT || 3001,
+    sessionSecret: process.env.SESSION_SECRET,
+    isProduction: process.env.NODE_ENV === "production",
     database:{
         host: process.env.DB_HOST || "localhost",
         name: process.env.DB_NAME || "autoservicio_deportivo",

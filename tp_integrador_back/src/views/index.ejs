@@ -3,24 +3,25 @@
 
     
     <main>
-        <h3 class="titulo-pagina"> <%= about %> </h3>
+        <h2 class="titulo-pagina"><%= about %></h2>
         <section id="contenedor-productos">
-
-            <!-- Recibimos en la plantilla el array de productos que le manda el modelo y lo iteramos -->
-            <% listaProductos.forEach(producto => { %> 
-
-                <div class="card-producto">
-                    <img class="card-img" src="<%= producto.image %>" alt="<%= producto.name %>">
-                
+            <% listaProductos.forEach(producto => {
+                const imagePath = producto.image || "";
+                const imageName = imagePath.split(/[\\/]/).pop();
+                const imageSrc = imagePath.startsWith("http")
+                    ? imagePath
+                    : `/img/${producto.category}/${imageName}`;
+            %>
+                <article class="card-producto">
+                    <img class="card-img" src="<%= imageSrc %>" alt="<%= producto.name %>">
                     <h4><%= producto.name %></h4>
-                
-                    <p>Id: <%= producto.id %></p>
-                
-                    <p>$ <%= producto.price %></p>
-
-                </div>
-
-            <% }) %> 
+                    <p>Producto #<%= producto.id %></p>
+                    <div class="card-meta">
+                        <span class="card-categoria"><%= producto.category || "General" %></span>
+                        <p class="card-precio">$ <%= producto.price %></p>
+                    </div>
+                </article>
+            <% }) %>
         </section>
     </main>
     

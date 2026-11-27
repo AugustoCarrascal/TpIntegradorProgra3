@@ -2,7 +2,7 @@ import SaleModel from "../models/sale.models.js";
 
 export const createSale = async (req, res) => {
     try {
-        const { date, total_price, user_name, products } = req.body;
+        const { date, total_price, products } = req.body;
 
         if (!date || !total_price || !Array.isArray(products) || products.length === 0) {
             return res.status(400).json({
@@ -10,7 +10,11 @@ export const createSale = async (req, res) => {
             });
         }
 
-        const [saleResult] = await SaleModel.insertIntoSales(date, total_price, user_name || "Invitado");
+        const [saleResult] = await SaleModel.insertIntoSales(
+            date,
+            total_price,
+            req.session.user.name
+        );
         const saleId = saleResult.insertId;
 
         for (const product of products) {

@@ -5,34 +5,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Principal</title>
-    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="/cliente-img/favicon.ico" type="image/x-icon">
     <!-- preset css pico-->
     <link rel="stylesheet" href="https://unpkg.com/@picocss/pico@latest/css/pico.classless.min.css" type="text/css">
     <!-- ruta archivo css externo-->
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="/cliente-css/styles.css">
 </head>
 
 <body>
     <header>
         <div>
-            <img id="logo" src="img/logo.jpeg" alt="logo">
+            <img id="logo" src="/cliente-img/logo.jpeg" alt="logo">
         </div>
         <nav>
             <ul>
                 <li class="lista-enlace">
-                    <a href="index.html">Principal</a>
+                    <a href="/cliente/catalogo">Catalogo</a>
                 </li>
                 <li class="lista-enlace">
-                    <a href="get.html">Obtener</a>
-                </li>
-                <li class="lista-enlace">
-                    <a href="post.html">Crear</a>
-                </li>
-                <li class="lista-enlace">
-                    <a href="put.html">Modificar</a>
-                </li>
-                <li class="lista-enlace">
-                    <a href="delete.html">Eliminar</a>
+                    <form action="/cliente/logout" method="POST">
+                        <button type="submit">Cerrar sesion</button>
+                    </form>
                 </li>
             </ul>
         </nav>
@@ -56,7 +49,7 @@
 
     <script>
         const contenedorProductos = document.getElementById("contenedor-productos");
-        const urlBase = "http://localhost:3001";
+        const urlBase = window.location.origin;
         const rutaBaseImagenes = `${urlBase}/img`;
         const carrito = new Map();
         let productosDisponibles = [];

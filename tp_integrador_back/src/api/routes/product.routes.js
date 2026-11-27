@@ -3,7 +3,7 @@
 =====================*/
 
 import { Router } from "express";
-import { validateId, validateProduct } from "../middlewares/middlewares.js";
+import { requireRole, validateId, validateProduct } from "../middlewares/middlewares.js";
 import { createProduct, getAllProducts, getProductById, modifyProduct, removeProduct } from "../controllers/product.controllers.js";
 
 
@@ -24,19 +24,19 @@ router.get("/:id", validateId, getProductById);
 
 /////////////////////////
 // POST product
-router.post("/", validateProduct, createProduct);
+router.post("/", requireRole("admin"), validateProduct, createProduct);
 
 
 
 /////////////////////////
 // PUT product
-router.put("/", validateProduct, modifyProduct);
+router.put("/", requireRole("admin"), validateProduct, modifyProduct);
 
 
 
 /////////////////////////
 // DELETE product
-router.delete("/:id", validateId, removeProduct);
+router.delete("/:id", requireRole("admin"), validateId, removeProduct);
 
 
 

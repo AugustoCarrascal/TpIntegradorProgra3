@@ -2,10 +2,11 @@
     Imports
 ===============*/
 import express from "express"; // Importamos el framework Express
+import session from "express-session";
 import environments from "./src/api/config/environments.js"; // Traigo la info de la variables de entorno
 import cors from "cors"; // Importamos el middleware CORS
-import { loggerUrl } from "./src/api/middlewares/middlewares.js";
-import { productRoutes, saleRoutes } from "./src/api/routes/index.js";
+import { loggerUrl, requireRole } from "./src/api/middlewares/middlewares.js";
+import { authRoutes, productRoutes, saleRoutes, userRoutes, viewRoutes } from "./src/api/routes/index.js";
 import { join, __dirname } from "./src/api/utils/index.js";
 
 /*===============
@@ -13,6 +14,10 @@ import { join, __dirname } from "./src/api/utils/index.js";
 ===============*/
 const app = express(); // Crea una instancia de aplicacion de Express con todos sus metodos
 const PORT = environments.port;
+if (!environments.sessionSecret) {
+    throw new Error("Configura SESSION_SECRET en tp_integrador_back/.env para iniciar el servidor.");
+}
+
 app.set("view engine", "ejs");  // Configuramos EJS como motor de plantillas
 app.set("views", join(__dirname, "src/views")); // Apunto a la ruta desde la que se van a servir las vistas .ejs
 
@@ -24,53 +29,44 @@ app.set("views", join(__dirname, "src/views")); // Apunto a la ruta desde la que
 app.use(cors()); // Middleware CORS basico para permitir todas las solicitudes
 
 app.use(express.json()); // Middleware para parsear el JSON recibido en el cuerpo de las solicitudes POST y PUT
+app.use(express.urlencoded({ extended: true }));
+app.use(session({
+    secret: environments.sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: environments.isProduction,
+        maxAge: 24 * 60 * 60 * 1000
+    }
+}));
 
 app.use(loggerUrl); // Middleware logger para analizar las solicitudes por la consola
 
 app.use(express.static(join(__dirname, "src/public"))); // Middleware para servir archivos estaticos
 app.use("/img", express.static(join(__dirname, "../tp_integrador_vistas/img")));
-// Ahora podremos ver la imagen del logo desde http://localhost:3000/img/logo.jpg
-// Podremos tambien ver nuestro css en la ruta http://localhost:3000/css/styles.css -> esta sera la hoja de estilos que consuma el .ejs
+app.use("/cliente-css", express.static(join(__dirname, "../tp_integrador_vistas/css")));
+app.use("/cliente-img", express.static(join(__dirname, "../tp_integrador_vistas/img")));
 
 
 
 /*===============
     Rutas
 ===============*/
-app.get("/", (req, res) => {
-    res.send("Hola mundo desde un server de Express.js");
-});
+app.use("/", authRoutes);
 
 // Rutas producto
 // El index.js redirige todas las peticiones de /api/products al archivo de product.routes.js
 app.use("/api/products", productRoutes); 
 app.use("/api/sales", saleRoutes);
+app.use("/api/users", userRoutes);
 
-// Rutas vistas
-// app.use("/dasboard/principal", rutasVistas)
-
-// TO DO -> Modularizar vistas
-app.get("/dashboard/principal", (req, res) => {
-    console.log(__dirname);
-    console.log(join(__dirname, "src/views"))
-    res.render("index");
+app.get("/cliente/catalogo", requireRole("cliente"), (req, res) => {
+    res.sendFile(join(__dirname, "../tp_integrador_vistas/index.html"));
 });
 
-app.get("/dashboard/consultar", (req, res) => {
-    res.render("get");
-});
-
-app.get("/dashboard/crear", (req, res) => {
-    res.render("post");
-});
-
-app.get("/dashboard/modificar", (req, res) => {
-    res.render("put");
-});
-
-app.get("/dashboard/eliminar", (req, res) => {
-    res.render("delete");
-});
+app.use("/dashboard", viewRoutes);
 
 
 

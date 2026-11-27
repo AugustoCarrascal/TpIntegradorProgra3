@@ -1,113 +1,81 @@
-/*================================
-    Controladores autenticacion
-================================*/
+import bcrypt from "bcrypt";
+import UserModels from "../models/user.models.js";
 
-// Importamos los modelos del usuario
-import UserModels from "../models/user.models.js"
-
-
-/////////////////
-// Renderizamos vista del formulario login
-export const vistaLogin = (req, res) => {
-    res.render("login", {
-        title: "Login",
-        about: "Introduzca sus credenciales"
+const renderLogin = (res, role, error = "", status = 200) => {
+    const isClient = role === "cliente";
+    return res.status(status).render("login", {
+        title: isClient ? "Acceso de cliente" : "Acceso de administrador",
+        about: isClient ? "Iniciar sesion como cliente" : "Iniciar sesion como administrador",
+        action: isClient ? "/cliente/login" : "/login",
+        role,
+        mode: "login",
+        error
     });
-}
+};
 
+const establishSession = (req, user) => new Promise((resolve, reject) => {
+    req.session.regenerate((error) => {
+        if (error) return reject(error);
 
-/////////////////
-// Funcionalidad de login para usuarios admin
-export const loginAdmin = async (req, res) => {
-    try {
-        // Recibimos los datos como objetos JS gracias al middleware 
-        // app.use(express.urlencoded({extended: true}));
-        const { email, password } = req.body;
-
-        // Verificamos si llegaron los datos para no hacer una consulta innecesaria
-        if (!email || !password) {
-            return res.render("login", {
-                title: "Login",
-                about: "Introduzca sus credenciales",
-                error: "Todos los campos son obligatorios"
-            });
-        }
-
-        // El controlador le pide al modelo de usuarios que traiga el usuarioAdmin
-        const [rows] = await UserModels.selectAdminUser(email, password);
-
-        if (rows.length === 0) {
-            return res.render("login", {
-                title: "Login",
-                about: "Introduzca sus credenciales",
-                error: "Credenciales incorrectas"
-            });
-        }
-
-        console.log(rows);
-        /* Me trae un array de un objeto
-        [
-            {
-                id: 1,
-                name: 'Johnny',
-                email: 'johnny@melavo.com',
-                password: 'melavo'
-            }
-        ]
-        */
-
-        // Extraigo directamente el objeto usuario
-        const user = rows[0]
-        console.table(user);
-        /*
-        ┌──────────┬─────────────────────┐
-        │ (index)  │ Values              │
-        ├──────────┼─────────────────────┤
-        │ id       │ 1                   │
-        │ name     │ 'Johnny'            │
-        │ email    │ 'johnny@melavo.com' │
-        │ password │ 'melavo'            │
-        └──────────┴─────────────────────┘
-        */
-
-        // Al hacerse correctamente un login, creamos una sesion
         req.session.user = {
             id: user.id,
             name: user.name,
-            email: user.email
-        }
+            email: user.email,
+            role: user.role
+        };
+        req.session.save((saveError) => saveError ? reject(saveError) : resolve());
+    });
+});
 
-        // Creada la sesion, redirijo a la vista principal
-        res.redirect("/dashboard/principal");
-
-
-    } catch (error) {
-        console.log("Error en la autenticacion del admin: ", error);
-
-        res.status(500).json({
-            message: "Error interno del servidor"
-        });
+const login = async (req, res, role) => {
+    const { email, password } = req.body ?? {};
+    if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
+        return renderLogin(res, role, "Ingresa tu email y contrasena.", 400);
     }
-}
 
+    try {
+        const [rows] = await UserModels.selectUserByEmail(email.trim().toLowerCase());
+        const user = rows[0];
+        const validPassword = user && user.role === role
+            ? await bcrypt.compare(password, user.password_hash)
+            : false;
 
-
-/////////////////
-// Funcionalidad logout
-export const logoutAdmin = (req, res) => {
-
-    // Terminamos con la sesion existente
-    req.session.destroy((err) => {
-        // Si hubiera un error destruyendo la sesion
-        if (err) {
-            console.log("Error al destruir la sesion: ", err);
-
-            return res.status(500).json({
-                message: "Error interno al cerrar la sesion"
-            });
+        if (!validPassword) {
+            return renderLogin(res, role, "Email o contrasena incorrectos.", 401);
         }
 
-        // Terminada la sesion, redirigimos a la pagina login
-        res.redirect("/login");
-    })
-}
+        await establishSession(req, user);
+        return res.redirect(role === "cliente" ? "/cliente/catalogo" : "/dashboard/principal");
+    } catch (error) {
+        console.error("Error iniciando sesion:", error);
+        return renderLogin(res, role, "No se pudo iniciar sesion. Intenta nuevamente.", 500);
+    }
+};
+
+export const vistaAcceso = (req, res) => {
+    res.render("login", {
+        title: "Ingresar",
+        about: "Elegir tipo de usuario",
+        mode: "select"
+    });
+};
+
+export const vistaLogin = (req, res) => renderLogin(res, "admin");
+export const vistaLoginCliente = (req, res) => renderLogin(res, "cliente");
+export const loginAdmin = (req, res) => login(req, res, "admin");
+export const loginCliente = (req, res) => login(req, res, "cliente");
+
+const logout = (req, res, redirect) => {
+    req.session.destroy((error) => {
+        if (error) {
+            console.error("Error cerrando sesion:", error);
+            return res.status(500).send("No se pudo cerrar la sesion.");
+        }
+
+        res.clearCookie("connect.sid");
+        return res.redirect(redirect);
+    });
+};
+
+export const logoutAdmin = (req, res) => logout(req, res, "/login");
+export const logoutCliente = (req, res) => logout(req, res, "/cliente/login");

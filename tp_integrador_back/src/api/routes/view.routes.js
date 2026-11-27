@@ -3,23 +3,23 @@
 =====================*/
 import { Router } from "express";
 import { vistaConsultar, vistaCrear, vistaEliminar, vistaModificar, vistaPrincipal } from "../controllers/view.controllers.js";
-import { requireLogin } from "../middlewares/middlewares.js";
+import { requireRole } from "../middlewares/middlewares.js";
 const router = Router();
 
 
-router.get("/principal", requireLogin, vistaPrincipal);
+router.get("/principal", requireRole("admin"), vistaPrincipal);
 
 
-router.get("/consultar", requireLogin, vistaConsultar);
+router.get("/consultar", requireRole("admin"), vistaConsultar);
 
 
-router.get("/crear", requireLogin, vistaCrear);
+router.get("/crear", requireRole("admin"), vistaCrear);
 
 
-router.get("/modificar", requireLogin, vistaModificar);
+router.get("/modificar", requireRole("admin"), vistaModificar);
 
 
-router.get("/eliminar", requireLogin, vistaEliminar);
+router.get("/eliminar", requireRole("admin"), vistaEliminar);
 
 
 export default router;

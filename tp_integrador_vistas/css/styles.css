@@ -133,6 +133,15 @@ header nav a:focus-visible {
     background: var(--rojo-suave);
 }
 
+header .boton-cerrar-sesion {
+    width: auto;
+    margin: 0;
+    padding: 10px 14px;
+    color: var(--blanco);
+    background: var(--rojo-principal);
+    border-color: var(--rojo-principal);
+}
+
 #contenedor-productos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
