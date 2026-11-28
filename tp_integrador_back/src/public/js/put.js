@@ -97,19 +97,20 @@ getProductForm.addEventListener("submit", async event => {
 });
 
 function renderizarProducto(producto) {
-    const htmlProducto = `
-        <article class="producto-encontrado">
-            <img src="${producto.image}" alt="${producto.name}" class="img-listados">
-            <div class="producto-info">
-                <p class="producto-id">Producto #${producto.id}</p>
-                <h3>${producto.name}</h3>
-                <p class="producto-precio">$${producto.price}</p>
-            </div>
-            <div class="producto-accion">
-                <button id="btn-modificar">Modificar</button>
-            </div>
-        </article>
-    `;
+
+    let htmlProducto = `
+                <ul class="listados-container">
+                    <li class="li-listados">
+                        <img src="${producto.image}" alt="${producto.name}" class="img-listados">
+                    </li>
+                    <li class="li-listados">
+                        Id: ${producto.id} / Nombre: ${producto.name} / <strong>Precio: $${producto.price}</strong>
+                    </li>
+                    <li class="li-listados">
+                        <button id="btn-modificar">Modificar</button>
+                    </li>
+                </ul>
+            `;
 
     contenedorProductos.innerHTML = htmlProducto;
 
@@ -139,12 +140,12 @@ function renderizarFormPut(producto) {
 
                     <label for="categoryProd">Categoria</label>
                     <select name="category" id="categoryProd" required>
-                        <option value="indumentaria" ${producto.category === "indumentaria" ? "selected" : ""}>Indumentaria</option>
-                        <option value="equipamiento" ${producto.category === "equipamiento" ? "selected" : ""}>Equipamiento</option>
+                    <option value="indumentaria" ${producto.category === "indumentaria" ? "selected" : ""}>Indumentaria</option>
+                    <option value="equipamiento" ${producto.category === "equipamiento" ? "selected" : ""}>Equipamiento</option>
                     </select>
 
                     <label for="imageProd">Imagen</label>
-                    <input type="url" name="image" id="imageProd" value="${producto.image}" maxlength="255" required>
+                    <input type="text" name="image" id="imageProd" value="${producto.image}" required>
 
                     <label for="nameProd">Nombre</label>
                     <input type="text" name="name" id="nameProd" value="${producto.name}" required>
@@ -154,8 +155,8 @@ function renderizarFormPut(producto) {
 
                     <label for="activeProd">Activo</label>
                     <select name="active" id="activeProd" required>
-                        <option value="1" ${Number(producto.active) === 1 ? "selected" : ""}>Activo</option>
-                        <option value="0" ${Number(producto.active) === 0 ? "selected" : ""}>Inactivo</option>
+                        <option value="1">Activo</option>
+                        <option value="0">Inactivo</option>
                     </select>
 
                     <input type="submit" value="Actualizar producto">

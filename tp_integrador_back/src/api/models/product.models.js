@@ -69,6 +69,33 @@ const deleteProduct = (id) => {
     return connection.query(sql, [id]);
 }
 
+////////////////////////////////
+// Seleccionar una pagina de productos (con filtros opcionales)
+const buildWhere = (onlyActive, category) => {
+    const conditions = [];
+    const params = [];
+
+    if (onlyActive) conditions.push("active = 1");
+    if (category) {
+        conditions.push("category = ?");
+        params.push(category);
+    }
+
+    const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+    return { where, params };
+}
+
+const selectProductsPage = (limit, offset, onlyActive, category) => {
+    const { where, params } = buildWhere(onlyActive, category);
+    const sql = `SELECT id, name, description, price, image, category, active FROM products ${where} ORDER BY id LIMIT ? OFFSET ?`;
+    return connection.query(sql, [...params, limit, offset]);
+}
+
+const countProducts = (onlyActive, category) => {
+    const { where, params } = buildWhere(onlyActive, category);
+    const sql = `SELECT COUNT(*) AS total FROM products ${where}`;
+    return connection.query(sql, params);
+}
 
 export default {
     selectAllProducts,
@@ -76,5 +103,7 @@ export default {
     insertNewProduct,
     updateProduct,
     deleteProduct,
-    selectActiveProducts
+    selectActiveProducts,
+    selectProductsPage,
+    countProducts
 }

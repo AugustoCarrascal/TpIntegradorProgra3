@@ -112,3 +112,27 @@ createProductForm.addEventListener("submit", async event => {
         mostrarMensaje("error", "Error al enviar la informacion");
     }
 })
+
+const createUserForm = document.getElementById("createUserForm");
+
+createUserForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const formObj = Object.fromEntries(new FormData(event.target).entries());
+
+    try {
+        const response = await fetch(`${urlBase}/api/users/admin`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formObj)
+        });
+        const data = await response.json();
+
+        if (!response.ok) return mostrarMensaje("error", data.message);
+
+        mostrarMensaje("exito", data.message);
+        event.target.reset();
+    } catch (error) {
+        console.error("Error al crear el admin: ", error);
+        mostrarMensaje("error", "Error al enviar la informacion");
+    }
+});

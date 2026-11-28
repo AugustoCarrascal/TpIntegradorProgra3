@@ -50,20 +50,30 @@ getProductForm.addEventListener("submit", async event => {
 
 function renderizarProducto(producto) {
     console.table(producto);
+    /*
+    {
+        active: 1
+        category: "drink"
+        id: 28
+        image: "https://canillalibre.uy/wp-content/uploads/2023/05/buhero-fernet.png"
+        name: "fernet buhero negro"
+        price: "7000.00"
+    }
+    */
 
-    const htmlProducto = `
-        <article class="producto-encontrado">
-            <img src="${producto.image}" alt="${producto.name}" class="img-listados">
-            <div class="producto-info">
-                <p class="producto-id">Producto #${producto.id}</p>
-                <h3>${producto.name}</h3>
-                <p class="producto-precio">$${producto.price}</p>
-            </div>
-            <div class="producto-accion">
-                <button id="btn-eliminar">Eliminar</button>
-            </div>
-        </article>
-    `;
+    let htmlProducto = `
+                <ul class="listados-container">
+                    <li class="li-listados">
+                        <img src="${producto.image}" alt="${producto.name}" class="img-listados">
+                    </li>
+                    <li class="li-listados">
+                        Id: ${producto.id} / Nombre: ${producto.name} / <strong>Precio: $${producto.price}</strong>
+                    </li>
+                    <li class="li-listados">
+                        <button id="btn-eliminar">Eliminar</button>
+                    </li>
+                </ul>
+            `;
 
     contenedorProductos.innerHTML = htmlProducto;
 

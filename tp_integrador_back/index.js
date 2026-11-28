@@ -6,7 +6,7 @@ import session from "express-session";
 import environments from "./src/api/config/environments.js"; // Traigo la info de la variables de entorno
 import cors from "cors"; // Importamos el middleware CORS
 import { loggerUrl, requireRole } from "./src/api/middlewares/middlewares.js";
-import { authRoutes, productRoutes, saleRoutes, userRoutes, viewRoutes } from "./src/api/routes/index.js";
+import { authRoutes, exportRoutes, productRoutes, saleRoutes, userRoutes, viewRoutes } from "./src/api/routes/index.js";
 import { join, __dirname } from "./src/api/utils/index.js";
 
 /*===============
@@ -61,6 +61,7 @@ app.use("/", authRoutes);
 app.use("/api/products", productRoutes); 
 app.use("/api/sales", saleRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/export", requireRole("admin"), exportRoutes);
 
 app.get("/cliente/catalogo", requireRole("cliente"), (req, res) => {
     res.sendFile(join(__dirname, "../tp_integrador_vistas/index.html"));

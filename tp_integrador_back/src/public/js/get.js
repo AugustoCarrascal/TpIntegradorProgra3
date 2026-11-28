@@ -47,16 +47,16 @@ getProductForm.addEventListener("submit", async event => {
 function renderizarProducto(producto) {
     console.table(producto);
 
-    const htmlProducto = `
-        <article class="producto-encontrado">
-            <img src="${producto.image}" alt="${producto.name}" class="img-listados">
-            <div class="producto-info">
-                <p class="producto-id">Producto #${producto.id}</p>
-                <h3>${producto.name}</h3>
-                <p class="producto-precio">$${producto.price}</p>
-            </div>
-        </article>
-    `;
+    let htmlProducto = `
+                <ul class="listados-container">
+                    <li class="li-listados">
+                        <img src="${producto.image}" alt="${producto.name}" class="img-listados">
+                    </li>
+                    <li class="li-listados">
+                        Id: ${producto.id} / Nombre: ${producto.name} / <strong>Precio: $${producto.price}</strong>
+                    </li>
+                </ul>
+            `;
 
     contenedorProductos.innerHTML = htmlProducto;
 }

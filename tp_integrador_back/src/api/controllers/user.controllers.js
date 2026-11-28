@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 import UserModels from "../models/user.models.js";
 
-export const createClientUser = async (req, res) => {
+export const registerUser = async (req, res,role) => {
     const { name, email, password } = req.body ?? {};
 
     if (
@@ -28,7 +28,7 @@ export const createClientUser = async (req, res) => {
         }
 
         const passwordHash = await bcrypt.hash(password, 10);
-        await UserModels.insertUser(name.trim(), normalizedEmail, passwordHash, "cliente");
+        await UserModels.insertUser(name.trim(), normalizedEmail, passwordHash, role);
 
         return res.status(201).json({
             message: "Cuenta de cliente creada correctamente."
@@ -46,3 +46,5 @@ export const createClientUser = async (req, res) => {
         });
     }
 };
+export const createClientUser = (req, res) => registerUser(req, res, "cliente");
+export const createAdminUser = (req, res) => registerUser(req, res, "admin");

@@ -3,7 +3,7 @@
 =====================*/
 
 import { Router } from "express";
-import { requireRole, validateId, validateProduct } from "../middlewares/middlewares.js";
+import { requireRole, validateId, validatePagination, validateProduct } from "../middlewares/middlewares.js";
 import { createProduct, getAllProducts, getProductById, modifyProduct, removeProduct } from "../controllers/product.controllers.js";
 
 
@@ -12,7 +12,7 @@ const router = Router();
 
 /////////////////////////
 // GET all products
-router.get("/", getAllProducts);
+router.get("/", validatePagination, getAllProducts);
 
 
 

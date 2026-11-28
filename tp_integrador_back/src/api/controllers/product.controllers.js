@@ -10,35 +10,29 @@ import ProductModels from "../models/product.models.js";
 // GET all products
 export const getAllProducts = async (req, res) => {
 
-    // Optimizacion 1: Manejo de errores con try catch
     try {
+        // Estos valores ya fueron validados por el middleware validatePagination
+        const { page, limit, offset, onlyActive, category } = req.pagination;
 
-        // El controlador llama al modelo y espera a que la promesa se resuelva
-        const [rows, tables] = await ProductModels.selectAllProducts();
+        const [rows] = await ProductModels.selectProductsPage(limit, offset, onlyActive, category);
+        const [[{ total }]] = await ProductModels.countProducts(onlyActive, category);
 
-
-        // Optimizacion 3: Respuesta mas limpia con codigo semantico
-        if (rows.length === 0) {
-            return res.status(404).json({
-                message: "No se encontraron productos"
-            });
-        }
-    
-        
         res.status(200).json({
-            payload: rows
+            payload: rows,
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit)
         });
 
     } catch (error) {
         console.log("Error obteniendo productos: ", error);
 
-        // Optimizacion 4: Error 500 si fallo la conexion a la BBDD
         res.status(500).json({
             message: "Error interno del servidor"
         });
     }
 }
-
 
 
 /////////////////////////
@@ -117,7 +111,7 @@ export const modifyProduct = async (req, res) => {
 
         console.log(result);
 
-        if (result.changedRows === 0) {
+        if (result.affectedRows === 0) {
             return res.status(404).json({
                 message: "No se actualizo el producto"
             });
