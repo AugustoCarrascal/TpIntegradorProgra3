@@ -33,7 +33,7 @@
 
     <main>
         <section id="seccion-carrito" class="panel-carrito">
-            <h2>Tu carrito <span id="cantidad-carrito" class="contador-carrito">0</span></h2>
+            <h2 class="titulo-seccion">Tu carrito <span id="cantidad-carrito" class="contador-carrito">0</span></h2>
             <div id="items-carrito" aria-live="polite"><p>El carrito esta vacio.</p></div>
             <div class="total-carrito"><span>Total</span><strong id="total-carrito">$ 0,00</strong></div>
             <div class="acciones-carrito">
@@ -43,10 +43,23 @@
             <p id="mensaje-carrito" class="mensaje" role="status" aria-live="polite"></p>
         </section>
 
-        <h2>Lista de productos</h2>
+        <section id="ticket-compra" class="ticket-compra" hidden aria-labelledby="ticket-titulo">
+            <div class="ticket-encabezado">
+                <h2 id="ticket-titulo">Comprobante de compra</h2>
+                <p id="ticket-numero"></p>
+                <p id="ticket-fecha"></p>
+                <p id="ticket-cliente"></p>
+            </div>
+            <div id="ticket-productos" class="ticket-productos"></div>
+            <p id="ticket-total" class="ticket-total"></p>
+            <button id="descargar-ticket" type="button">Descargar ticket PDF</button>
+        </section>
+
+        <h2 class="titulo-seccion">Lista de productos</h2>
         <section id="contenedor-productos"></section>
     </main>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
         const contenedorProductos = document.getElementById("contenedor-productos");
         const urlBase = window.location.origin;
@@ -58,6 +71,10 @@
         const totalCarrito = document.getElementById("total-carrito");
         const mensajeCarrito = document.getElementById("mensaje-carrito");
         const botonConfirmarCompra = document.getElementById("confirmar-compra");
+        const seccionTicket = document.getElementById("ticket-compra");
+        const ticketProductos = document.getElementById("ticket-productos");
+        const botonDescargarTicket = document.getElementById("descargar-ticket");
+        let ticketActual = null;
 
         const formatearPrecio = (precio) => new Intl.NumberFormat("es-AR", {
             style: "currency",
@@ -67,6 +84,90 @@
         function mostrarMensajeCarrito(message, tipo) {
             mensajeCarrito.textContent = message;
             mensajeCarrito.className = `mensaje ${tipo}`;
+        }
+
+        function formatearFechaTicket(fecha) {
+            const fechaLocal = new Date(fecha.replace(" ", "T"));
+            return new Intl.DateTimeFormat("es-AR", {
+                dateStyle: "long",
+                timeStyle: "short",
+                timeZone: "America/Argentina/Buenos_Aires"
+            }).format(fechaLocal);
+        }
+
+        function mostrarTicket(ticket) {
+            ticketActual = ticket;
+            document.getElementById("ticket-numero").textContent = `Comprobante #${ticket.saleId}`;
+            document.getElementById("ticket-fecha").textContent = `Fecha: ${formatearFechaTicket(ticket.date)}`;
+            document.getElementById("ticket-cliente").textContent = `Cliente: ${ticket.userName}`;
+            document.getElementById("ticket-total").textContent = `Total: ${formatearPrecio(ticket.total)}`;
+            ticketProductos.replaceChildren(...ticket.products.map((item) => {
+                const fila = document.createElement("article");
+                fila.className = "ticket-producto";
+
+                const descripcion = document.createElement("div");
+                const nombre = document.createElement("strong");
+                nombre.textContent = item.name;
+                const detalle = document.createElement("small");
+                detalle.textContent = `${item.quantity} x ${formatearPrecio(item.unitPrice)}`;
+                descripcion.append(nombre, detalle);
+
+                const subtotal = document.createElement("strong");
+                subtotal.textContent = formatearPrecio(item.unitPrice * item.quantity);
+                fila.append(descripcion, subtotal);
+                return fila;
+            }));
+            seccionTicket.hidden = false;
+        }
+
+        function descargarTicketPdf() {
+            if (!ticketActual) return;
+            if (!window.jspdf?.jsPDF) {
+                mostrarMensajeCarrito("La compra se registró y el comprobante sigue visible, pero no se pudo cargar el generador del PDF.", "error");
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const margen = 18;
+            const anchoUtil = doc.internal.pageSize.getWidth() - margen * 2;
+            const altoPagina = doc.internal.pageSize.getHeight();
+            let posicionY = 22;
+
+            const escribirLinea = (texto) => {
+                const lineas = doc.splitTextToSize(texto, anchoUtil);
+                const altoTexto = lineas.length * 7;
+                if (posicionY + altoTexto > altoPagina - margen) {
+                    doc.addPage();
+                    posicionY = margen;
+                }
+                doc.text(lineas, margen, posicionY);
+                posicionY += altoTexto;
+            };
+
+            doc.setFontSize(20);
+            escribirLinea("Comprobante de compra");
+            posicionY += 4;
+            doc.setFontSize(11);
+            escribirLinea(`Comprobante: #${ticketActual.saleId}`);
+            escribirLinea(`Fecha: ${formatearFechaTicket(ticketActual.date)}`);
+            escribirLinea(`Cliente: ${ticketActual.userName}`);
+            posicionY += 4;
+            doc.setDrawColor(180);
+            doc.line(margen, posicionY, anchoUtil + margen, posicionY);
+            posicionY += 9;
+
+            ticketActual.products.forEach((item) => {
+                escribirLinea(`${item.name} - ${item.quantity} x ${formatearPrecio(item.unitPrice)} = ${formatearPrecio(item.unitPrice * item.quantity)}`);
+            });
+
+            posicionY += 4;
+            doc.setFontSize(15);
+            escribirLinea(`Total: ${formatearPrecio(ticketActual.total)}`);
+            const fechaArchivo = new Date(ticketActual.date.replace(" ", "T"))
+                .toISOString()
+                .replace(/[:.]/g, "-");
+            doc.save(`ticket-${ticketActual.saleId}-${fechaArchivo}.pdf`);
         }
 
         async function obtenerProductos() {
@@ -173,11 +274,26 @@
             }
 
             const totalCents = items.reduce((sum, item) => sum + Math.round(Number(item.product.price) * 100) * item.quantity, 0);
+            const ticketProducts = items.map(({ product, quantity }) => ({
+                name: product.name,
+                quantity,
+                unitPrice: Math.round(Number(product.price) * 100) / 100
+            }));
             const products = items.map(({ product, quantity }) => ({
                 product_id: Number(product.id),
                 quantity,
                 unit_price: (Math.round(Number(product.price) * 100) / 100).toFixed(2)
             }));
+            const fechaCompra = new Intl.DateTimeFormat("sv-SE", {
+                timeZone: "America/Argentina/Buenos_Aires",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hourCycle: "h23"
+            }).format(new Date());
 
             botonConfirmarCompra.disabled = true;
             try {
@@ -185,7 +301,7 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        date: new Date().toISOString().slice(0, 19).replace("T", " "),
+                        date: fechaCompra,
                         total_price: (totalCents / 100).toFixed(2),
                         products
                     })
@@ -199,7 +315,14 @@
 
                 carrito.clear();
                 renderizarCarrito();
-                mostrarMensajeCarrito(data.message, "exito");
+                mostrarTicket({
+                    saleId: data.saleId,
+                    date: data.date,
+                    userName: data.userName,
+                    products: ticketProducts,
+                    total: totalCents / 100
+                });
+                mostrarMensajeCarrito("Compra registrada correctamente. Ya puedes descargar tu ticket.", "exito");
             } catch (error) {
                 console.error("Error registrando la venta:", error);
                 mostrarMensajeCarrito("Fallo la conexion con el servidor.", "error");
@@ -207,6 +330,8 @@
                 botonConfirmarCompra.disabled = false;
             }
         });
+
+        botonDescargarTicket.addEventListener("click", descargarTicketPdf);
 
         renderizarCarrito();
         obtenerProductos();

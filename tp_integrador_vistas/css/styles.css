@@ -152,12 +152,20 @@ header .boton-cerrar-sesion {
     margin-bottom: 30px;
 }
 
+.titulo-seccion {
+    padding-bottom: 10px;
+    color: #172554;
+    border-bottom: 2px solid #fecdd3;
+    font-weight: 800;
+}
+
 .panel-carrito { margin-bottom: 28px; padding: 20px; color: var(--texto-principal); background: var(--blanco); border: 1px solid var(--borde); border-radius: 16px; box-shadow: 0 8px 24px rgb(31 41 55 / 7%); }
 .panel-carrito h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .contador-carrito { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 8px; color: #9f1239; background: var(--rojo-suave); border-radius: 50%; font-size: 15px; }
-.item-carrito { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; margin: 0; padding: 14px 0; color: var(--texto-principal); background: var(--blanco); border-bottom: 1px solid var(--borde); }
+.item-carrito { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; margin: 0 0 10px; padding: 14px; color: #111827; background: #f8fafc; border: 1px solid #dbe3ee; border-radius: 12px; }
 .item-carrito strong, .item-carrito small { display: block; }
-.item-carrito small { color: var(--texto-suave); }
+.item-carrito > div:first-child strong { color: #172554; font-size: 16px; font-weight: 700; }
+.item-carrito small { color: #4b5563; }
 .controles-carrito, .acciones-carrito { display: flex; align-items: center; gap: 8px; }
 .controles-carrito button, .acciones-carrito button { width: auto; margin: 0; }
 .controles-carrito button { padding: 8px 12px; }
@@ -168,6 +176,69 @@ header .boton-cerrar-sesion {
 .total-carrito strong, .subtotal-carrito { color: var(--rojo-principal); }
 .acciones-carrito { justify-content: flex-end; }
 .mensaje:empty { display: none; }
+
+.ticket-compra {
+    margin-bottom: 28px;
+    padding: 24px;
+    color: #1f2937;
+    background: var(--blanco);
+    border: 1px solid #dbe3ee;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgb(31 41 55 / 7%);
+}
+
+.ticket-compra[hidden] {
+    display: none;
+}
+
+.ticket-encabezado {
+    padding-bottom: 14px;
+    border-bottom: 2px solid #fecdd3;
+}
+
+.ticket-encabezado h2 {
+    margin-bottom: 12px;
+    color: #172554;
+}
+
+.ticket-encabezado p {
+    margin-bottom: 6px;
+    color: #374151;
+}
+
+.ticket-producto {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin: 12px 0 0;
+    padding: 14px;
+    color: #1f2937;
+    background: #f8fafc;
+    border: 1px solid #dbe3ee;
+    border-radius: 12px;
+}
+
+.ticket-producto strong,
+.ticket-producto small {
+    display: block;
+}
+
+.ticket-producto strong {
+    color: #172554;
+}
+
+.ticket-producto small {
+    color: #4b5563;
+}
+
+.ticket-total {
+    margin: 18px 0;
+    color: #be123c;
+    text-align: right;
+    font-size: 20px;
+    font-weight: 800;
+}
 
 
 /*=================
@@ -428,4 +499,251 @@ header .boton-cerrar-sesion {
     #contenedor-productos {
         grid-template-columns: 1fr;
     }
+}
+
+.loginContainer {
+    width: min(100%, 560px);
+    margin: clamp(32px, 8vh, 80px) auto;
+    padding: clamp(24px, 5vw, 40px);
+    background: var(--blanco);
+    border: 1px solid #dbe3ee;
+    border-radius: 20px;
+    box-shadow: 0 16px 40px rgb(23 37 84 / 10%);
+}
+
+.loginContainer .titulo-pagina {
+    margin-bottom: 28px;
+    color: #172554;
+    font-weight: 800;
+    text-align: center;
+}
+
+.role-options {
+    display: grid;
+    gap: 14px;
+    width: min(100%, 460px);
+    margin: 0 auto;
+}
+
+.role-option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 92px;
+    padding: 18px 20px;
+    color: #172554;
+    background: #f8fafc;
+    border: 1px solid #dbe3ee;
+    border-radius: 16px;
+    text-decoration: none;
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.role-option:hover {
+    transform: translateY(-2px);
+    background: var(--blanco);
+    box-shadow: 0 10px 24px rgb(23 37 84 / 10%);
+    color: #172554;
+    text-decoration: none;
+}
+
+.role-option:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+.role-option-cliente:hover {
+    border-color: #60a5fa;
+}
+
+.role-option-admin:hover {
+    border-color: #fb7185;
+}
+
+.role-icon {
+    display: grid;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.role-option-cliente .role-icon {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.role-option-admin .role-icon {
+    color: #be123c;
+    background: #ffe4e6;
+}
+
+.role-option-text {
+    display: grid;
+    flex: 1;
+    gap: 5px;
+}
+
+.role-option-text strong {
+    color: #172554;
+    font-size: 17px;
+}
+
+.role-option-text small {
+    color: #4b5563;
+    font-size: 14px;
+}
+
+.role-option-arrow {
+    color: #475569;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.loginForm {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 460px);
+    margin: 0 auto;
+}
+
+.loginForm label {
+    color: #1f2937;
+    font-weight: 700;
+}
+
+.loginForm input:not([type="submit"]) {
+    color: #111827;
+    background: var(--blanco);
+    border-color: #cbd5e1;
+}
+
+.loginForm input:not([type="submit"]):focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgb(37 99 235 / 16%);
+}
+
+.loginForm .btnForm {
+    min-height: 48px;
+    margin-top: 12px;
+    color: var(--blanco);
+    border: 0;
+    font-weight: 800;
+}
+
+.loginForm-cliente .btnForm {
+    background: #1d4ed8;
+}
+
+.loginForm-cliente .btnForm:hover {
+    background: #1e40af;
+}
+
+.loginForm-admin .btnForm {
+    background: #be123c;
+}
+
+.loginForm-admin .btnForm:hover {
+    background: #9f1239;
+}
+
+.login-back {
+    display: block;
+    width: fit-content;
+    margin: 18px auto 0;
+    color: #1d4ed8;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.login-back:hover {
+    color: #1e40af;
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .loginContainer {
+        padding: 22px 18px;
+    }
+
+    .role-option {
+        gap: 12px;
+        padding: 15px;
+    }
+}
+
+.registro-cliente {
+    width: min(100%, 460px);
+    margin: 26px auto 0;
+    padding-top: 20px;
+    border-top: 1px solid #dbe3ee;
+}
+
+.registro-cliente summary {
+    display: list-item;
+    padding: 14px 16px;
+    color: #1e40af;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 800;
+}
+
+.registro-cliente summary::marker {
+    color: #1d4ed8;
+}
+
+.registro-cliente summary:hover {
+    color: #1e3a8a;
+    background: #dbeafe;
+}
+
+.registro-cliente summary:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+.registroForm {
+    display: flex;
+    flex-direction: column;
+    margin-top: 14px;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #dbe3ee;
+    border-radius: 14px;
+}
+
+.registroForm label {
+    color: #1f2937;
+    font-weight: 700;
+}
+
+.registroForm input {
+    color: #111827;
+    background: var(--blanco);
+    border-color: #cbd5e1;
+}
+
+.registroForm input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgb(37 99 235 / 16%);
+}
+
+.registroForm button {
+    min-height: 48px;
+    margin-top: 10px;
+    color: var(--blanco);
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    font-weight: 800;
+}
+
+.registroForm button:hover {
+    background: #1e40af;
+    border-color: #1e40af;
 }

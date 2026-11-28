@@ -4,10 +4,26 @@
     <h3 class="titulo-pagina"><%= about %></h3>
 
     <% if (mode === "select") { %>
-        <p><a href="/cliente/login">Ingresar como cliente</a></p>
-        <p><a href="/login">Ingresar como administrador</a></p>
+        <div class="role-options">
+            <a href="/cliente/login" class="role-option role-option-cliente">
+                <span class="role-icon" aria-hidden="true">CL</span>
+                <span class="role-option-text">
+                    <strong>Ingresar como cliente</strong>
+                    <small>Explorar el catálogo y realizar compras</small>
+                </span>
+                <span class="role-option-arrow" aria-hidden="true">&rsaquo;</span>
+            </a>
+            <a href="/login" class="role-option role-option-admin">
+                <span class="role-icon" aria-hidden="true">AD</span>
+                <span class="role-option-text">
+                    <strong>Ingresar como administrador</strong>
+                    <small>Gestionar productos y el catálogo</small>
+                </span>
+                <span class="role-option-arrow" aria-hidden="true">&rsaquo;</span>
+            </a>
+        </div>
     <% } else { %>
-        <form action="<%= action %>" method="POST" class="loginForm">
+        <form action="<%= action %>" method="POST" class="loginForm loginForm-<%= role %>">
             <label for="emailUser">Email</label>
             <input type="email" name="email" id="emailUser" autocomplete="username" required>
 
@@ -15,15 +31,16 @@
             <input type="password" name="password" id="passwordUser" autocomplete="current-password" required>
             <input type="submit" value="Iniciar sesion" class="btnForm">
         </form>
+        <a href="/" class="login-back">Elegir otro tipo de usuario</a>
 
         <% if (error) { %>
             <p class="mensaje error"><%= error %></p>
         <% } %>
 
         <% if (role === "cliente") { %>
-            <details>
+            <details class="registro-cliente">
                 <summary>Crear cuenta de cliente</summary>
-                <form id="registroCliente">
+                <form id="registroCliente" class="registroForm">
                     <label for="nombreCliente">Nombre</label>
                     <input id="nombreCliente" name="name" type="text" minlength="2" maxlength="100" required>
                     <label for="emailCliente">Email</label>

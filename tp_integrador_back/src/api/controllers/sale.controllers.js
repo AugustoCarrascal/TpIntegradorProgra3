@@ -27,7 +27,10 @@ export const createSale = async (req, res) => {
         }
 
         return res.status(201).json({
-            message: "Venta registrada con exito."
+            message: "Venta registrada con exito.",
+            saleId,
+            date,
+            userName: req.session.user.name
         });
     } catch (error) {
         console.error("Error registrando la venta:", error);
