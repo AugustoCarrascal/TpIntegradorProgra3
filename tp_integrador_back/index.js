@@ -54,7 +54,6 @@ app.use("/cliente-img", express.static(join(__dirname, "../tp_integrador_vistas/
 /*===============
     Rutas
 ===============*/
-app.get("/", (req, res) => res.redirect("/cliente/bienvenida.html"));
 app.use("/", authRoutes);
 
 // Rutas producto

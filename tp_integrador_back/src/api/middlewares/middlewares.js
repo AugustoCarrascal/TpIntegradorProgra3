@@ -123,15 +123,18 @@ const validateActive = (req, res, next) => {
     
 }
 
-// Middleware (de ruta) para validar los datos de una venta: { date, userName, products: [{ product_id, quantity }] }
+// Middleware (de ruta) para validar los datos de una venta: { date, products: [{ product_id, quantity }] }
 const validateSale = (req, res, next) => {
     const FECHA_VALIDA = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/;
-    const NOMBRE_VALIDO = /^\p{L}[\p{L} '\u2019-]{1,29}$/u;
     const errores = [];
-    const { date, userName, products } = req.body ?? {};
+    const { date, products } = req.body ?? {};
+    const userName = req.session.user?.name;
 
-    if (typeof userName !== "string" || !NOMBRE_VALIDO.test(userName.trim())) {
-        errores.push("El nombre debe tener entre 2 y 30 letras");
+    const nombreValido = typeof userName === "string"
+        && userName.trim().length >= 2
+        && userName.trim().length <= 100;
+    if (!nombreValido) {
+        errores.push("El nombre de la cuenta no es valido.");
     }
 
     if (typeof date !== "string" || !FECHA_VALIDA.test(date)) {

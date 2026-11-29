@@ -38,9 +38,10 @@
             <div class="total-carrito"><span>Total</span><strong id="total-carrito">$ 0,00</strong></div>
             <div class="acciones-carrito">
                 <button id="vaciar-carrito" type="button" class="secondary">Vaciar carrito</button>
-                <button id="confirmar-compra" type="button">Confirmar compra</button>
+                <button id="confirmar-compra" type="button" disabled>Confirmar compra</button>
             </div>
             <p id="mensaje-carrito" class="mensaje" role="status" aria-live="polite"></p>
+            <a id="iniciar-sesion-carrito" href="/cliente/login" hidden>Iniciar sesión como cliente</a>
         </section>
 
         <section id="ticket-compra" class="ticket-compra" hidden aria-labelledby="ticket-titulo">
@@ -71,10 +72,12 @@
         const totalCarrito = document.getElementById("total-carrito");
         const mensajeCarrito = document.getElementById("mensaje-carrito");
         const botonConfirmarCompra = document.getElementById("confirmar-compra");
+        const iniciarSesionCarrito = document.getElementById("iniciar-sesion-carrito");
         const seccionTicket = document.getElementById("ticket-compra");
         const ticketProductos = document.getElementById("ticket-productos");
         const botonDescargarTicket = document.getElementById("descargar-ticket");
         let ticketActual = null;
+        let sesionVerificada = false;
 
         const formatearPrecio = (precio) => new Intl.NumberFormat("es-AR", {
             style: "currency",
@@ -172,11 +175,23 @@
 
         async function obtenerProductos() {
             try {
-                const response = await fetch(`${urlBase}/api/products`);
-                const data = await response.json();
-                if (!response.ok) throw new Error(data.message);
+                const limite = 50;
+                const primeraResponse = await fetch(`${urlBase}/api/products?page=1&limit=${limite}`);
+                const primeraData = await primeraResponse.json();
+                if (!primeraResponse.ok) throw new Error(primeraData.message);
+                if (!Array.isArray(primeraData.payload) || !Number.isInteger(primeraData.totalPages) || primeraData.totalPages < 0) {
+                    throw new Error("La respuesta de productos no es valida.");
+                }
 
-                productosDisponibles = data.payload;
+                productosDisponibles = [...primeraData.payload];
+                for (let page = 2; page <= primeraData.totalPages; page += 1) {
+                    const response = await fetch(`${urlBase}/api/products?page=${page}&limit=${limite}`);
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.message);
+                    if (!Array.isArray(data.payload)) throw new Error("La respuesta de productos no es valida.");
+                    productosDisponibles.push(...data.payload);
+                }
+
                 contenedorProductos.innerHTML = productosDisponibles.map((prod) => {
                     const disponible = Number(prod.active) === 1;
                     return `
@@ -197,6 +212,27 @@
             } catch (error) {
                 console.error("Error al obtener productos:", error);
                 contenedorProductos.innerHTML = `<p class="mensaje error">${error.message || "Fallo la conexion con el servidor."}</p>`;
+            }
+        }
+
+        async function obtenerSesionCliente() {
+            try {
+                const response = await fetch(`${urlBase}/api/users/session`);
+                const data = await response.json();
+                if (!response.ok || (data.userName !== null && typeof data.userName !== "string")) {
+                    throw new Error(data.message || "No se pudo verificar la sesion.");
+                }
+
+                if (typeof data.userName === "string" && data.userName.trim()) {
+                    sesionVerificada = true;
+                    botonConfirmarCompra.disabled = false;
+                } else {
+                    mostrarMensajeCarrito("Iniciá sesión como cliente para confirmar la compra.", "error");
+                    iniciarSesionCarrito.hidden = false;
+                }
+            } catch (error) {
+                console.error("Error verificando la sesion del cliente:", error);
+                mostrarMensajeCarrito("No se pudo verificar la sesion. Recarga la pagina para continuar.", "error");
             }
         }
 
@@ -267,6 +303,11 @@
         });
 
         botonConfirmarCompra.addEventListener("click", async () => {
+            if (!sesionVerificada) {
+                mostrarMensajeCarrito("No se pudo verificar la sesion. Recarga la pagina para continuar.", "error");
+                return;
+            }
+
             const items = Array.from(carrito.values());
             if (items.length === 0) {
                 mostrarMensajeCarrito("Agrega al menos un producto al carrito.", "error");
@@ -335,6 +376,7 @@
 
         renderizarCarrito();
         obtenerProductos();
+        obtenerSesionCliente();
     </script>
 
 </body>

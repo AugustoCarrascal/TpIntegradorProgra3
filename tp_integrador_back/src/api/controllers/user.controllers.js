@@ -48,3 +48,10 @@ export const registerUser = async (req, res,role) => {
 };
 export const createClientUser = (req, res) => registerUser(req, res, "cliente");
 export const createAdminUser = (req, res) => registerUser(req, res, "admin");
+export const getCurrentClient = (req, res) => {
+    const userName = req.session.user?.role === "cliente"
+        ? req.session.user.name
+        : null;
+
+    res.json({ userName });
+};
