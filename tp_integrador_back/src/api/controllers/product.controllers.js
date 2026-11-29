@@ -161,3 +161,29 @@ export const removeProduct = async (req, res) => {
         });
     }
 }
+
+/////////////////////////
+// PATCH product active (baja / alta logica)
+export const setProductActive = async (req, res) => {
+    try {
+        const { active } = req.body;
+
+        const [result] = await ProductModels.updateProductActive(req.id, active);
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: `No se encontro producto con id: ${req.id}`
+            });
+        }
+
+        res.status(200).json({
+            message: active ? "Producto activado correctamente" : "Producto desactivado correctamente"
+        });
+    } catch (error) {
+        console.log("Error cambiando el estado del producto: ", error);
+
+        res.status(500).json({
+            message: "Error interno del servidor"
+        });
+    }
+}

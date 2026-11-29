@@ -110,6 +110,55 @@ const validatePagination = (req, res, next) => {
     next();
 }
 
+// Middleware (de ruta) para validar el cambio de estado: { active: true | false }
+const validateActive = (req, res, next) => {
+    if (typeof req.body?.active !== "boolean") {
+        return res.status(400).json({
+            message: "El campo active debe ser true o false"
+        });
+    }
+
+    next();
+
+    
+}
+
+// Middleware (de ruta) para validar los datos de una venta: { date, userName, products: [{ product_id, quantity }] }
+const validateSale = (req, res, next) => {
+    const FECHA_VALIDA = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/;
+    const NOMBRE_VALIDO = /^\p{L}[\p{L} '\u2019-]{1,29}$/u;
+    const errores = [];
+    const { date, userName, products } = req.body ?? {};
+
+    if (typeof userName !== "string" || !NOMBRE_VALIDO.test(userName.trim())) {
+        errores.push("El nombre debe tener entre 2 y 30 letras");
+    }
+
+    if (typeof date !== "string" || !FECHA_VALIDA.test(date)) {
+        errores.push("La fecha es invalida");
+    }
+
+    if (!Array.isArray(products) || products.length === 0) {
+        errores.push("Debes enviar al menos un producto");
+    } else {
+        const invalido = products.some((item) => {
+            const productId = Number(item?.product_id);
+            const quantity = Number(item?.quantity);
+            return !Number.isInteger(productId) || productId <= 0 || !Number.isInteger(quantity) || quantity <= 0 || quantity > 99;
+        });
+        if (invalido) errores.push("Cada producto necesita un product_id valido y una cantidad entera entre 1 y 99");
+    }
+
+    if (errores.length > 0) {
+        return res.status(400).json({
+            message: errores[0],
+            listaErrores: errores
+        });
+    }
+
+    next();
+}
+
 // Middleware de proteccion de rutas
 const requireLogin = (req, res, next) => {
 
@@ -143,6 +192,8 @@ export {
     validateId,
     validateProduct,
     validatePagination,
+    validateActive,
+    validateSale,
     requireLogin,
     requireRole
 }

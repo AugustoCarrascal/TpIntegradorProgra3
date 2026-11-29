@@ -1,24 +1,136 @@
-<%- include("partials/head.ejs") %> 
-<%- include("partials/header.ejs") %> 
+<%- include("partials/head.ejs") %>
+<%- include("partials/header.ejs") %>
 
-    
     <main>
-        <h2 class="titulo-pagina"><%= about %></h2>
-        <section id="contenedor-productos">
-            <% listaProductos.forEach(producto => {
-            %>
-                <article class="card-producto">
-                    <img class="card-img" src="<%= producto.image %>" alt="<%= producto.name %>">
-                    <h4><%= producto.name %></h4>
-                    <p>Producto #<%= producto.id %></p>
-                    <div class="card-meta">
-                        <span class="card-categoria"><%= producto.category || "General" %></span>
-                        <p class="card-precio">$ <%= producto.price %></p>
-                    </div>
-                </article>
-            <% }) %>
-        </section>
-    </main>
-    
+        <div class="dashboard-titulo">
+            <h2 class="titulo-pagina"><%= about %></h2>
+            <a href="/dashboard/crear" role="button" class="boton-agregar-producto">Agregar producto</a>
+        </div>
 
-<%- include("partials/footer.ejs") %> 
+        <% ["indumentaria", "equipamiento"].forEach((categoria) => {
+            const productos = listaProductos.filter((p) => p.category === categoria);
+        %>
+            <section class="seccion-categoria">
+                <h3 class="titulo-seccion">
+                    <%= categoria === "indumentaria" ? "Indumentaria" : "Equipamiento" %> (<%= productos.length %>)
+                </h3>
+
+                <% if (productos.length === 0) { %>
+                    <p>No hay productos en esta categoria.</p>
+                <% } else { %>
+                    <div class="tabla-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Imagen</th>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Precio</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% productos.forEach((p) => {
+                                    const activo = Number(p.active) === 1;
+                                %>
+                                    <tr class="<%= activo ? "" : "fila-inactiva" %>">
+                                        <td><img class="mini-img" src="<%= p.image %>" alt="<%= p.name %>"></td>
+                                        <td>#<%= p.id %></td>
+                                        <td><%= p.name %></td>
+                                        <td><%= Number(p.price).toLocaleString("es-AR", { style: "currency", currency: "ARS" }) %></td>
+                                        <td>
+                                            <span class="estado <%= activo ? "estado-activo" : "estado-inactivo" %>">
+                                                <%= activo ? "Activo" : "Inactivo" %>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="acciones-fila">
+                                                <a href="/dashboard/modificar?id=<%= p.id %>" role="button" class="secondary">Editar</a>
+                                                <% if (activo) { %>
+                                                    <button type="button" class="btn-peligro" data-accion="desactivar"
+                                                        data-id="<%= p.id %>" data-nombre="<%= p.name %>">Eliminar</button>
+                                                <% } else { %>
+                                                    <button type="button" data-accion="activar"
+                                                        data-id="<%= p.id %>" data-nombre="<%= p.name %>">Activar</button>
+                                                <% } %>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </section>
+        <% }) %>
+    </main>
+
+    <!-- Modal de confirmacion (eliminar / activar) -->
+    <dialog id="modal-confirmar">
+        <article>
+            <h3 id="modal-titulo"></h3>
+            <p id="modal-texto"></p>
+            <p id="modal-error" class="mensaje error" role="alert"></p>
+            <div class="botones-modal">
+                <button type="button" id="modal-cancelar" class="secondary">Cancelar</button>
+                <button type="button" id="modal-aceptar">Confirmar</button>
+            </div>
+        </article>
+    </dialog>
+
+    <script>
+        const modal = document.getElementById("modal-confirmar");
+        const modalTitulo = document.getElementById("modal-titulo");
+        const modalTexto = document.getElementById("modal-texto");
+        const modalError = document.getElementById("modal-error");
+        const botonAceptar = document.getElementById("modal-aceptar");
+
+        let pendiente = null; // { id, active }
+
+        // Al tocar Eliminar / Activar abrimos el modal
+        document.querySelectorAll("[data-accion]").forEach((boton) => {
+            boton.addEventListener("click", () => {
+                const activar = boton.dataset.accion === "activar";
+                pendiente = { id: Number(boton.dataset.id), active: activar };
+
+                modalTitulo.textContent = activar ? "¿Seguro que querés activar?" : "¿Seguro que querés eliminar?";
+                modalTexto.textContent = activar
+                    ? `"${boton.dataset.nombre}" volverá a mostrarse en la tienda.`
+                    : `"${boton.dataset.nombre}" dejará de mostrarse en la tienda (queda inactivo).`;
+                modalError.textContent = "";
+                modal.showModal();
+            });
+        });
+
+        document.getElementById("modal-cancelar").addEventListener("click", () => modal.close());
+
+        // Al confirmar, avisamos a la API y recargamos el listado
+        botonAceptar.addEventListener("click", async () => {
+            if (!pendiente) return;
+
+            botonAceptar.disabled = true;
+            try {
+                const response = await fetch(`/api/products/${pendiente.id}/active`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ active: pendiente.active })
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    modalError.textContent = data.message || "No se pudo completar la accion.";
+                    return;
+                }
+
+                window.location.reload();
+            } catch (error) {
+                console.error(error);
+                modalError.textContent = "Fallo la conexion con el servidor.";
+            } finally {
+                botonAceptar.disabled = false;
+            }
+        });
+    </script>
+
+<%- include("partials/footer.ejs") %>

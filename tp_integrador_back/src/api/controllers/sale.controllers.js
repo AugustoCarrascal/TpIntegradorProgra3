@@ -4,7 +4,7 @@ import SaleModel from "../models/sale.models.js";
 const FECHA_VALIDA = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/;
 
 export const createSale = async (req, res) => {
-    const { date, products } = req.body ?? {};
+    const { date, products, userName } = req.body ?? {};
 
     if (typeof date !== "string" || !FECHA_VALIDA.test(date) || !Array.isArray(products) || products.length === 0) {
         return res.status(400).json({ message: "Datos invalidos. Debes enviar fecha y productos." });
@@ -45,7 +45,7 @@ export const createSale = async (req, res) => {
         const total = (totalCents / 100).toFixed(2);
         const fecha = date.replace("T", " ");
 
-        const [saleResult] = await SaleModel.insertIntoSales(fecha, total, req.session.user.name, db);
+        const [saleResult] = await SaleModel.insertIntoSales(fecha, total, userName.trim(), db);
         const saleId = saleResult.insertId;
 
         for (const p of rows) {
@@ -58,7 +58,7 @@ export const createSale = async (req, res) => {
             message: "Venta registrada con exito.",
             saleId,
             date: fecha,
-            userName: req.session.user.name,
+            uuserName: userName.trim(),
             total
         });
     } catch (error) {

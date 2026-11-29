@@ -155,8 +155,8 @@ function renderizarFormPut(producto) {
 
                     <label for="activeProd">Activo</label>
                     <select name="active" id="activeProd" required>
-                        <option value="1">Activo</option>
-                        <option value="0">Inactivo</option>
+                        <option value="1" ${Number(producto.active) === 1 ? "selected" : ""}>Activo</option>
+                        <option value="0" ${Number(producto.active) === 0 ? "selected" : ""}>Inactivo</option>
                     </select>
 
                     <input type="submit" value="Actualizar producto">

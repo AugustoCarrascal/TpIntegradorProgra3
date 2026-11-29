@@ -96,8 +96,17 @@ const countProducts = (onlyActive, category) => {
     const sql = `SELECT COUNT(*) AS total FROM products ${where}`;
     return connection.query(sql, params);
 }
+////////////////////////////////
+// Cambiar el estado activo (baja / alta logica)
+const updateProductActive = (id, active) => {
+    const sql = "UPDATE products SET active = ? WHERE id = ?";
+
+    return connection.query(sql, [active ? 1 : 0, id]);
+}
+
 
 export default {
+    updateProductActive,
     selectAllProducts,
     selectProductById,
     insertNewProduct,

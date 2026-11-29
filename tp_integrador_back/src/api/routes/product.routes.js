@@ -3,9 +3,8 @@
 =====================*/
 
 import { Router } from "express";
-import { requireRole, validateId, validatePagination, validateProduct } from "../middlewares/middlewares.js";
-import { createProduct, getAllProducts, getProductById, modifyProduct, removeProduct } from "../controllers/product.controllers.js";
-
+import { requireRole, validateActive, validateId, validatePagination, validateProduct } from "../middlewares/middlewares.js";
+import { createProduct, getAllProducts, getProductById, modifyProduct, removeProduct, setProductActive } from "../controllers/product.controllers.js";
 
 const router = Router();
 
@@ -37,6 +36,14 @@ router.put("/", requireRole("admin"), validateProduct, modifyProduct);
 /////////////////////////
 // DELETE product
 router.delete("/:id", requireRole("admin"), validateId, removeProduct);
+
+/////////////////////////
+// DELETE product
+router.delete("/:id", requireRole("admin"), validateId, removeProduct);
+
+/////////////////////////
+// PATCH product active (baja / alta logica)
+router.patch("/:id/active", requireRole("admin"), validateId, validateActive, setProductActive);
 
 
 

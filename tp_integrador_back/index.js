@@ -54,6 +54,7 @@ app.use("/cliente-img", express.static(join(__dirname, "../tp_integrador_vistas/
 /*===============
     Rutas
 ===============*/
+app.get("/", (req, res) => res.redirect("/cliente/bienvenida.html"));
 app.use("/", authRoutes);
 
 // Rutas producto
@@ -63,7 +64,9 @@ app.use("/api/sales", saleRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/export", requireRole("admin"), exportRoutes);
 
-app.get("/cliente/catalogo", requireRole("cliente"), (req, res) => {
+app.use("/cliente", express.static(join(__dirname, "../tp_integrador_vistas")));
+
+app.get("/cliente/catalogo", (req, res) => {
     res.sendFile(join(__dirname, "../tp_integrador_vistas/index.html"));
 });
 

@@ -40,7 +40,7 @@
                 <h4>Crear usuario admin</h4>
     
                 <!-- Le haremos una peticion POST a /api/users para crear un nuevo user admin -->
-                <form id="createUserForm" method="POST" action="/api/users">
+                <form id="createUserForm">
     
                     <label for="nameUser">Nombre</label>
                     <input type="text" name="name" id="nameUser" required>
@@ -49,13 +49,16 @@
                     <input type="text" name="email" id="emailUser" required>
             
                     <label for="passwordUser">Password</label>
-                    <input type="password" name="password" id="passwordUser" required>
+                    <input type="password" name="password" id="passwordUser" minleght="8" required>
             
                     <input type="submit" value="Crear admin" class="btnForm">
                     
                 </form>
+                
     
             </section>
+
+            
         </div>
         <section id="contenedor-productos"></section>
     </main>
